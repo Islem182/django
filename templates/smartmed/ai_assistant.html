@@ -1,0 +1,190 @@
+{% extends "smartmed/base.html" %}
+{% load static smartmed_tags %}
+
+{% block title %}AI Assistant{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item active">AI Assistant</li>
+      </ol>
+    </nav>
+    <h1 style="font-size:2rem;font-weight:800;color:white;margin-bottom:.4rem;">
+      SmartMed <span style="background:linear-gradient(90deg,#38bdf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">AI Assistant</span>
+    </h1>
+    <p style="color:rgba(255,255,255,.7);font-size:.95rem;">Ask medical questions, get evidence-based answers powered by AI.</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+
+    <!-- ── Left sidebar: capabilities ── -->
+    <div class="col-lg-3 d-none d-lg-block">
+
+      <div class="sm-card p-4 mb-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;">
+            <i class="bi bi-stars"></i>
+          </div>
+          <h6 style="font-weight:800;margin:0;font-size:.92rem;color:var(--dark);">Capabilities</h6>
+        </div>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.6rem;">
+          {% for cap in capabilities %}
+          <li style="display:flex;align-items:center;gap:.6rem;font-size:.83rem;color:var(--text-main);">
+            <i class="bi bi-check-circle-fill" style="color:var(--accent);font-size:.9rem;flex-shrink:0;"></i>
+            {{ cap }}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="sm-card p-4 mb-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div style="width:36px;height:36px;background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          </div>
+          <h6 style="font-weight:800;margin:0;font-size:.92rem;color:var(--dark);">Disclaimer</h6>
+        </div>
+        <p style="font-size:.8rem;color:var(--text-muted);line-height:1.6;margin:0;">
+          SmartMed AI provides general health information only. It does not replace professional medical advice, diagnosis, or treatment. Always consult a qualified physician.
+        </p>
+      </div>
+
+      <div class="sm-card p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div style="width:36px;height:36px;background:linear-gradient(135deg,#8b5cf6,#6366f1);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;">
+            <i class="bi bi-clock-history"></i>
+          </div>
+          <h6 style="font-weight:800;margin:0;font-size:.92rem;color:var(--dark);">Recent Topics</h6>
+        </div>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.5rem;">
+          {% for topic in recent_topics %}
+          <li>
+            <a href="#" style="font-size:.82rem;color:var(--text-muted);display:flex;align-items:center;gap:.5rem;padding:.3rem .5rem;border-radius:7px;transition:var(--transition);"
+              onmouseover="this.style.background='rgba(14,165,233,.07)';this.style.color='var(--primary)'"
+              onmouseout="this.style.background='transparent';this.style.color='var(--text-muted)'">
+              <i class="bi bi-chat-left-dots" style="font-size:.9rem;flex-shrink:0;"></i>
+              {{ topic }}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <!-- ── Chat interface ── -->
+    <div class="col-lg-9">
+      <div class="chat-wrapper">
+
+        <!-- Chat header -->
+        <div class="chat-header">
+          <div class="ai-avatar"><i class="bi bi-robot"></i></div>
+          <div class="flex-grow-1">
+            <div style="font-weight:800;font-size:1rem;">SmartMed AI</div>
+            <div style="font-size:.78rem;opacity:.75;">
+              <span class="chat-status-dot"></span>Online · Medical AI Assistant
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm" style="background:rgba(255,255,255,.1);border:none;color:white;border-radius:9px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;"
+              data-bs-toggle="tooltip" title="New conversation" onclick="clearChat()">
+              <i class="bi bi-plus-lg"></i>
+            </button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,.1);border:none;color:white;border-radius:9px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;"
+              data-bs-toggle="tooltip" title="Export chat">
+              <i class="bi bi-download"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="chat-messages" id="chatMessages">
+
+          {% for msg in chat_history %}
+          <div class="msg-bubble {{ msg.role }} fade-in">
+
+            {% if msg.role == 'assistant' %}
+            <div class="msg-avatar ai"><i class="bi bi-robot"></i></div>
+            {% else %}
+            <div class="msg-avatar usr"><i class="bi bi-person-fill"></i></div>
+            {% endif %}
+
+            <div>
+              <div class="msg-content">
+                {{ msg.content }}
+                {% if msg.sources %}
+                <div class="msg-sources">
+                  {% for src in msg.sources %}
+                  <a href="{{ src.url }}" class="source-chip">
+                    <i class="bi bi-link-45deg"></i>{{ src.title }}
+                  </a>
+                  {% endfor %}
+                </div>
+                {% endif %}
+              </div>
+              <div class="msg-time {% if msg.role == 'user' %}text-end{% endif %}">{{ msg.time }}</div>
+            </div>
+
+          </div>
+          {% endfor %}
+
+        </div>
+
+        <!-- Suggested chips -->
+        <div class="suggested-chips">
+          <span style="font-size:.75rem;font-weight:700;color:var(--text-muted);align-self:center;white-space:nowrap;">Try asking:</span>
+          <span class="chip">What causes chest pain?</span>
+          <span class="chip">Signs of diabetes</span>
+          <span class="chip">Safe medications for pregnancy</span>
+          <span class="chip">How to lower blood pressure naturally</span>
+        </div>
+
+        <!-- Input area -->
+        <div class="chat-input-area">
+          <button class="btn" style="width:40px;height:40px;border-radius:11px;border:1.5px solid var(--border);background:white;color:var(--text-muted);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;"
+            data-bs-toggle="tooltip" title="Attach file">
+            <i class="bi bi-paperclip"></i>
+          </button>
+          <textarea id="chatInput" class="chat-input" rows="1"
+            placeholder="Ask a medical question… (e.g. 'What are the symptoms of hypertension?')"></textarea>
+          <button id="sendBtn" class="btn-send">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function clearChat() {
+    const msgs = document.getElementById('chatMessages');
+    msgs.innerHTML = '';
+    // Re-add welcome message
+    const welcome = document.createElement('div');
+    welcome.className = 'msg-bubble assistant fade-in';
+    welcome.innerHTML = `
+      <div class="msg-avatar ai"><i class="bi bi-robot"></i></div>
+      <div>
+        <div class="msg-content">Hello! I'm SmartMed AI. How can I assist you with your health today?</div>
+        <div class="msg-time">Now</div>
+      </div>`;
+    msgs.appendChild(welcome);
+  }
+
+  // Auto-scroll to bottom on load
+  const chatMsgs = document.getElementById('chatMessages');
+  if (chatMsgs) chatMsgs.scrollTop = chatMsgs.scrollHeight;
+</script>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% extends "smartmed/base.html" %}
+{% load static smartmed_tags %}
+
+{% block title %}Doctors{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item active">Doctors</li>
+      </ol>
+    </nav>
+    <h1 style="font-size:2rem;font-weight:800;color:white;margin-bottom:.4rem;">
+      Find Your <span style="background:linear-gradient(90deg,#38bdf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Doctor</span>
+    </h1>
+    <p style="color:rgba(255,255,255,.7);font-size:.95rem;">Browse our network of {{ doctors|length }} verified specialists</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+
+    <!-- ── Sidebar Filters ── -->
+    <div class="col-lg-3">
+      <div class="sm-card p-4" style="position:sticky;top:80px;">
+        <h5 style="font-weight:700;font-size:.95rem;color:var(--dark);margin-bottom:1.2rem;">
+          <i class="bi bi-funnel-fill me-2" style="color:var(--primary)"></i>Filter Doctors
+        </h5>
+
+        <!-- Search -->
+        <div class="mb-4">
+          <label class="form-label" style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Search</label>
+          <div class="position-relative">
+            <i class="bi bi-search position-absolute" style="left:.9rem;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+            <input type="text" id="searchDoctors" class="form-control" placeholder="Doctor name…" style="padding-left:2.4rem;border:1.5px solid var(--border);font-size:.88rem;" />
+          </div>
+        </div>
+
+        <!-- Specialty -->
+        <div class="mb-4">
+          <label class="form-label" style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Specialty</label>
+          <div class="d-flex flex-column gap-2">
+            <button class="filter-btn active text-start" data-filter="all"
+              style="border:1.5px solid var(--border);background:white;border-radius:8px;padding:.45rem .9rem;font-size:.85rem;font-weight:600;color:var(--text-main);transition:var(--transition);">
+              <i class="bi bi-grid-fill me-2" style="color:var(--primary)"></i>All Specialties
+            </button>
+            {% for sp in specialties %}
+            <button class="filter-btn text-start" data-filter="{{ sp }}"
+              style="border:1.5px solid var(--border);background:white;border-radius:8px;padding:.45rem .9rem;font-size:.85rem;font-weight:600;color:var(--text-main);transition:var(--transition);">
+              {{ sp }}
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Availability -->
+        <div class="mb-4">
+          <label class="form-label" style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Availability</label>
+          {% for day in days_of_week %}
+          <div class="form-check mb-1">
+            <input class="form-check-input" type="checkbox" id="day{{ forloop.counter }}" />
+            <label class="form-check-label" for="day{{ forloop.counter }}" style="font-size:.87rem;">{{ day }}</label>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Rating -->
+        <div>
+          <label class="form-label" style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">Min. Rating</label>
+          <select class="form-select" style="font-size:.87rem;border:1.5px solid var(--border);">
+            <option>Any Rating</option>
+            <option>4.5+</option>
+            <option>4.0+</option>
+            <option>3.5+</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Doctor Grid ── -->
+    <div class="col-lg-9">
+
+      <!-- Topbar -->
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div style="font-size:.9rem;color:var(--text-muted);">
+          Showing <strong style="color:var(--dark);">{{ doctors|length }}</strong> doctors
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+          <span style="font-size:.85rem;color:var(--text-muted);">Sort by:</span>
+          <select class="form-select form-select-sm" style="width:auto;font-size:.85rem;border:1.5px solid var(--border);">
+            <option>Highest Rated</option>
+            <option>Most Reviewed</option>
+            <option>Experience</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-4 stagger" id="doctorsGrid">
+        {% for doctor in doctors %}
+        <div class="col-sm-6 col-xl-4 doctor-card-wrap" data-specialty="{{ doctor.specialty }}">
+          <div class="doctor-card h-100">
+
+            <!-- Image -->
+            <div class="card-img-wrap">
+              <img src="{{ doctor.image }}" alt="{{ doctor.name }}" />
+              <span class="specialty-badge">{{ doctor.specialty }}</span>
+              <!-- Favourite button -->
+              <button class="btn" style="position:absolute;top:.75rem;right:.75rem;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border:none;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:1rem;transition:var(--transition);"
+                onclick="this.style.color=this.style.color=='rgb(239,68,68)'?'#94a3b8':'rgb(239,68,68)'">
+                <i class="bi bi-heart-fill"></i>
+              </button>
+            </div>
+
+            <div class="card-body">
+              <div class="doctor-name">{{ doctor.name }}</div>
+
+              <!-- Rating -->
+              <div class="d-flex align-items-center gap-1 mb-2">
+                <span class="rating-stars">
+                  {% for i in "12345" %}<i class="bi bi-star-fill"></i>{% endfor %}
+                </span>
+                <span class="rating-text ms-1">{{ doctor.rating }} <span style="color:#94a3b8;">({{ doctor.reviews }})</span></span>
+              </div>
+
+              <!-- Hospital -->
+              <div class="d-flex align-items-center gap-1 mb-1" style="font-size:.82rem;color:var(--text-muted);">
+                <i class="bi bi-building-fill" style="color:var(--primary)"></i>
+                {{ doctor.hospital }}
+              </div>
+              <!-- Experience -->
+              <div class="d-flex align-items-center gap-1 mb-3" style="font-size:.82rem;color:var(--text-muted);">
+                <i class="bi bi-clock-fill" style="color:var(--secondary)"></i>
+                {{ doctor.experience }} experience
+              </div>
+
+              <!-- Availability days -->
+              <div class="mb-3">
+                <div style="font-size:.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem;">Available</div>
+                {% for day in doctor.availability %}
+                <span class="avail-day">{{ day }}</span>
+                {% endfor %}
+              </div>
+
+              <!-- Bio -->
+              <p style="font-size:.8rem;color:var(--text-muted);line-height:1.55;margin-bottom:1rem;">{{ doctor.bio }}</p>
+
+              <div class="d-flex gap-2">
+                <a href="{% url 'appointments' %}" class="btn-book" style="flex:1;">Book Appointment</a>
+                <button class="btn" style="border:1.5px solid var(--border);border-radius:var(--radius-xl);padding:.5rem .8rem;font-size:.88rem;color:var(--text-muted);transition:var(--transition);"
+                  data-bs-toggle="tooltip" title="View Profile">
+                  <i class="bi bi-person-lines-fill"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Inline live search by name
+  document.getElementById('searchDoctors')?.addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('.doctor-card-wrap').forEach(card => {
+      const name = card.querySelector('.doctor-name')?.textContent.toLowerCase() || '';
+      card.style.display = name.includes(q) ? '' : 'none';
+    });
+  });
+
+  // Style active filter button
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.style.borderColor = 'var(--border)';
+        b.style.color = 'var(--text-main)';
+        b.style.background = 'white';
+      });
+      btn.style.borderColor = 'var(--primary)';
+      btn.style.color = 'var(--primary)';
+      btn.style.background = 'rgba(14,165,233,.06)';
+    });
+  });
+</script>
+{% endblock %}

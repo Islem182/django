@@ -1,0 +1,227 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SmartMed AI{% endblock %} – Intelligent Healthcare Platform</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <!-- SmartMed CSS -->
+  <link rel="stylesheet" href="{% static 'css/smartmed.css' %}" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- ══════════════ NAVBAR ══════════════ -->
+  {% block navbar %}
+  <nav class="sm-navbar navbar navbar-expand-lg">
+    <div class="container">
+
+      <!-- Brand -->
+      <a class="navbar-brand" href="{% url 'home' %}">
+        <div class="brand-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+        <span>
+          <span class="brand-text">SmartMed</span>
+          <span class="brand-ai"> AI</span>
+        </span>
+      </a>
+
+      <!-- Mobile toggler -->
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <i class="bi bi-list fs-4" style="color:var(--primary)"></i>
+      </button>
+
+      <!-- Menu -->
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav mx-auto gap-1">
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+               href="{% url 'home' %}">
+              <i class="bi bi-house-fill"></i> Home
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'doctors' %}active{% endif %}"
+               href="{% url 'doctors' %}">
+              <i class="bi bi-person-badge-fill"></i> Doctors
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'appointments' %}active{% endif %}"
+               href="{% url 'appointments' %}">
+              <i class="bi bi-calendar2-check-fill"></i> Appointments
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'medical_records' %}active{% endif %}"
+               href="{% url 'medical_records' %}">
+              <i class="bi bi-file-medical-fill"></i> Records
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'ai_assistant' %}active{% endif %}"
+               href="{% url 'ai_assistant' %}">
+              <i class="bi bi-robot"></i> AI Assistant
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'auth_dashboard' %}active{% endif %}"
+               href="{% url 'auth_dashboard' %}">
+              <i class="bi bi-grid-fill"></i> Dashboard
+            </a>
+          </li>
+        </ul>
+
+        <!-- Auth buttons — dynamiques selon connexion -->
+        <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+
+          {% if user.is_authenticated %}
+            {# Utilisateur connecté : afficher son rôle + prénom + bouton déconnexion #}
+            {% if user.profil.role == 'admin' %}
+              <span class="role-badge" style="background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:#b91c1c;">
+                <i class="bi bi-shield-fill"></i> Admin
+              </span>
+            {% elif user.profil.role == 'medecin' %}
+              <span class="role-badge" style="background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.3);color:#065f46;">
+                <i class="bi bi-person-badge-fill"></i> Médecin
+              </span>
+            {% else %}
+              <span class="role-badge">
+                <i class="bi bi-person-circle"></i> Patient
+              </span>
+            {% endif %}
+
+            <a href="{% url 'auth_dashboard' %}" class="nav-link" style="font-weight:600;font-size:.88rem;color:var(--primary);">
+              <i class="bi bi-person-fill me-1"></i>{{ user.first_name }}
+            </a>
+            <a href="{% url 'auth_logout' %}" class="nav-link btn-nav-login">
+              <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+            </a>
+
+          {% else %}
+            {# Utilisateur non connecté : Login + Sign Up (aucun bouton Admin) #}
+            <a href="{% url 'auth_login' %}" class="nav-link btn-nav-login">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Login
+            </a>
+            <a href="{% url 'auth_inscription' %}" class="nav-link btn-nav-cta">
+              <i class="bi bi-person-plus-fill me-1"></i>Sign Up
+            </a>
+          {% endif %}
+
+        </div>
+      </div>
+
+    </div>
+  </nav>
+  {% endblock %}
+
+  <!-- ══════════════ CONTENT ══════════════ -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ══════════════ FOOTER ══════════════ -->
+  {% block footer %}
+  <footer class="sm-footer mt-5">
+    <div class="container">
+      <div class="row g-4">
+
+        <!-- Brand col -->
+        <div class="col-lg-4 col-md-6">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="brand-icon" style="width:38px;height:38px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;">
+              <i class="bi bi-heart-pulse-fill"></i>
+            </div>
+            <span class="footer-brand">SmartMed <span style="color:var(--primary)">AI</span></span>
+          </div>
+          <p style="font-size:.85rem;line-height:1.65;">
+            Your intelligent healthcare companion. Connecting patients, doctors and AI for better health outcomes.
+          </p>
+          <div class="d-flex gap-2 mt-3">
+            <a href="#" class="d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:rgba(255,255,255,.08);border-radius:9px;color:rgba(255,255,255,.65);transition:var(--transition);" onmouseover="this.style.background='var(--primary)';this.style.color='white'" onmouseout="this.style.background='rgba(255,255,255,.08)';this.style.color='rgba(255,255,255,.65)'"><i class="bi bi-twitter-x"></i></a>
+            <a href="#" class="d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:rgba(255,255,255,.08);border-radius:9px;color:rgba(255,255,255,.65);transition:var(--transition);" onmouseover="this.style.background='var(--primary)';this.style.color='white'" onmouseout="this.style.background='rgba(255,255,255,.08)';this.style.color='rgba(255,255,255,.65)'"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:rgba(255,255,255,.08);border-radius:9px;color:rgba(255,255,255,.65);transition:var(--transition);" onmouseover="this.style.background='var(--primary)';this.style.color='white'" onmouseout="this.style.background='rgba(255,255,255,.08)';this.style.color='rgba(255,255,255,.65)'"><i class="bi bi-instagram"></i></a>
+          </div>
+        </div>
+
+        <!-- Quick links -->
+        <div class="col-lg-2 col-md-3 col-6">
+          <div class="footer-title">Platform</div>
+          <a href="{% url 'home' %}" class="footer-link">Home</a>
+          <a href="{% url 'doctors' %}" class="footer-link">Find Doctors</a>
+          <a href="{% url 'appointments' %}" class="footer-link">Appointments</a>
+          <a href="{% url 'ai_assistant' %}" class="footer-link">AI Assistant</a>
+          <a href="{% url 'auth_dashboard' %}" class="footer-link">Dashboard</a>
+        </div>
+
+        <!-- Services -->
+        <div class="col-lg-2 col-md-3 col-6">
+          <div class="footer-title">Services</div>
+          <a href="#" class="footer-link">Cardiology</a>
+          <a href="#" class="footer-link">Neurology</a>
+          <a href="#" class="footer-link">Pediatrics</a>
+          <a href="#" class="footer-link">Orthopedics</a>
+          <a href="#" class="footer-link">Dermatology</a>
+        </div>
+
+        <!-- Contact -->
+        <div class="col-lg-4 col-md-6">
+          <div class="footer-title">Contact Us</div>
+          <div class="d-flex align-items-center gap-2 mb-2" style="font-size:.85rem;">
+            <i class="bi bi-geo-alt-fill" style="color:var(--primary)"></i>
+            123 Medical Center Drive, Health City
+          </div>
+          <div class="d-flex align-items-center gap-2 mb-2" style="font-size:.85rem;">
+            <i class="bi bi-telephone-fill" style="color:var(--primary)"></i>
+            +1 (555) 123-4567
+          </div>
+          <div class="d-flex align-items-center gap-2 mb-3" style="font-size:.85rem;">
+            <i class="bi bi-envelope-fill" style="color:var(--primary)"></i>
+            contact@smartmed.ai
+          </div>
+          <!-- Newsletter mini -->
+          <div class="input-group" style="max-width:280px;">
+            <input type="email" class="form-control" placeholder="Your email…" style="font-size:.82rem;border-radius:8px 0 0 8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:white;" />
+            <button class="btn btn-sm" style="background:var(--primary);color:white;border-radius:0 8px 8px 0;font-size:.82rem;padding:.4rem .8rem;">Subscribe</button>
+          </div>
+        </div>
+
+      </div>
+
+      <hr class="footer-divider" />
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+        <span class="footer-copy">© 2026 SmartMed AI. All rights reserved.</span>
+        <div class="d-flex gap-3">
+          <a href="#" style="font-size:.8rem;color:rgba(255,255,255,.4);">Privacy Policy</a>
+          <a href="#" style="font-size:.8rem;color:rgba(255,255,255,.4);">Terms of Service</a>
+          <a href="#" style="font-size:.8rem;color:rgba(255,255,255,.4);">HIPAA Compliance</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Chart.js (loaded globally for dashboard use) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- SmartMed global JS -->
+  <script src="{% static 'js/smartmed.js' %}"></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

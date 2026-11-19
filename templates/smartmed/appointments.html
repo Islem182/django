@@ -1,0 +1,280 @@
+{% extends "smartmed/base.html" %}
+{% load static smartmed_tags %}
+
+{% block title %}Appointments{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item active">Appointments</li>
+      </ol>
+    </nav>
+    <h1 style="font-size:2rem;font-weight:800;color:white;margin-bottom:.4rem;">
+      Manage <span style="background:linear-gradient(90deg,#38bdf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Appointments</span>
+    </h1>
+    <p style="color:rgba(255,255,255,.7);font-size:.95rem;">Book, track and manage all your medical appointments.</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-5">
+
+    <!-- ── Booking Form ── -->
+    <div class="col-lg-5">
+      <div class="sm-card p-4" style="position:sticky;top:80px;">
+
+        <div class="d-flex align-items-center gap-2 mb-4">
+          <div style="width:40px;height:40px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;">
+            <i class="bi bi-calendar2-plus-fill"></i>
+          </div>
+          <div>
+            <div style="font-weight:800;font-size:1.05rem;color:var(--dark);">Book New Appointment</div>
+            <div style="font-size:.8rem;color:var(--text-muted);">Fill in the details below</div>
+          </div>
+        </div>
+
+        <form id="bookingForm">
+          <!-- Step indicator -->
+          <div class="d-flex align-items-center gap-2 mb-4">
+            <div class="step-dot active" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;">1</div>
+            <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--primary),var(--secondary));"></div>
+            <div class="step-dot" style="width:28px;height:28px;border-radius:50%;background:#e2e8f0;color:var(--text-muted);font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;">2</div>
+            <div style="flex:1;height:2px;background:#e2e8f0;"></div>
+            <div class="step-dot" style="width:28px;height:28px;border-radius:50%;background:#e2e8f0;color:var(--text-muted);font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;">3</div>
+          </div>
+          <div class="d-flex justify-content-between mb-4">
+            <span style="font-size:.72rem;color:var(--primary);font-weight:700;">Select Doctor</span>
+            <span style="font-size:.72rem;color:var(--text-muted);">Date &amp; Time</span>
+            <span style="font-size:.72rem;color:var(--text-muted);">Confirm</span>
+          </div>
+
+          <!-- Specialty -->
+          <div class="mb-3">
+            <label class="form-label" style="font-size:.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;">Specialty</label>
+            <select class="form-select" style="border:1.5px solid var(--border);font-size:.9rem;">
+              <option value="">Choose Specialty…</option>
+              {% for doctor in doctors %}
+              <option>{{ doctor.specialty }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Doctor -->
+          <div class="mb-3">
+            <label class="form-label" style="font-size:.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;">Doctor</label>
+            <select class="form-select" style="border:1.5px solid var(--border);font-size:.9rem;">
+              <option value="">Select Doctor…</option>
+              {% for doctor in doctors %}
+              <option>{{ doctor.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Appointment type -->
+          <div class="mb-3">
+            <label class="form-label" style="font-size:.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;">Appointment Type</label>
+            <div class="d-flex gap-2">
+              <label class="type-option flex-fill" style="border:1.5px solid var(--primary);border-radius:8px;padding:.5rem;text-align:center;cursor:pointer;background:rgba(14,165,233,.06);">
+                <input type="radio" name="apptType" value="in-person" checked style="display:none;" />
+                <i class="bi bi-hospital-fill d-block mb-1" style="color:var(--primary);font-size:1.1rem;"></i>
+                <span style="font-size:.78rem;font-weight:700;color:var(--primary);">In-Person</span>
+              </label>
+              <label class="type-option flex-fill" style="border:1.5px solid var(--border);border-radius:8px;padding:.5rem;text-align:center;cursor:pointer;">
+                <input type="radio" name="apptType" value="video" style="display:none;" />
+                <i class="bi bi-camera-video-fill d-block mb-1" style="color:var(--text-muted);font-size:1.1rem;"></i>
+                <span style="font-size:.78rem;font-weight:700;color:var(--text-muted);">Video Call</span>
+              </label>
+              <label class="type-option flex-fill" style="border:1.5px solid var(--border);border-radius:8px;padding:.5rem;text-align:center;cursor:pointer;">
+                <input type="radio" name="apptType" value="phone" style="display:none;" />
+                <i class="bi bi-telephone-fill d-block mb-1" style="color:var(--text-muted);font-size:1.1rem;"></i>
+                <span style="font-size:.78rem;font-weight:700;color:var(--text-muted);">Phone</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Date -->
+          <div class="mb-3">
+            <label class="form-label" style="font-size:.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;">Date</label>
+            <input type="date" class="form-control" style="border:1.5px solid var(--border);font-size:.9rem;" />
+          </div>
+
+          <!-- Time slots -->
+          <div class="mb-3">
+            <label class="form-label" style="font-size:.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;">Time Slot</label>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="time-slot-btn" style="border:1.5px solid var(--border);background:white;border-radius:8px;padding:.35rem .75rem;font-size:.8rem;font-weight:600;color:var(--text-muted);transition:var(--transition);" onclick="selectTimeSlot(this)">09:00</button>
+              <button type="button" class="time-slot-btn" style="border:1.5px solid var(--border);background:white;border-radius:8px;padding:.35rem .75rem;font-size:.8rem;font-weight:600;color:var(--text-muted);transition:var(--transition);" onclick="selectTimeSlot(this)">09:30</button>
+              <button type="button" class="time-slot-btn" style="border:1.5px solid var(--border);background:white;border-radius:8px;padding:.35rem .75rem;font-size:.8rem;font-weight:600;color:var(--text-muted);transition:var(--transition);" onclick="selectTimeSlot(this)">10:00</button>
+              <button type="button" class="time-slot-btn" style="border:1.5px solid var(--border);background:white;border-radius:8px;padding:.35rem .75rem;font-size:.8rem;font-weight:600;color:var(--text-muted);transition:var(--transition);" onclick="selectTimeSlot(this)">10:30</button>
+              <button type="button" class="time-slot-btn" style="border:1.5px solid var(--border);background:white;border-radius:8px;padding:.35rem .75rem;font-size:.8rem;font-weight:600;color:var(--text-muted);transition:var(--transition);" onclick="selectTimeSlot(this)">11:00</button>
+              <button type="button" class="time-slot-btn" style="border:1.5px solid var(--border);background:white;border-radius:8px;padding:.35rem .75rem;font-size:.8rem;font-weight:600;color:var(--text-muted);transition:var(--transition);" onclick="selectTimeSlot(this)">14:00</button>
+              <button type="button" class="time-slot-btn" style="border:1.5px solid var(--border);background:white;border-radius:8px;padding:.35rem .75rem;font-size:.8rem;font-weight:600;color:var(--text-muted);transition:var(--transition);" onclick="selectTimeSlot(this)">14:30</button>
+              <button type="button" class="time-slot-btn" style="border:1.5px solid var(--border);background:white;border-radius:8px;padding:.35rem .75rem;font-size:.8rem;font-weight:600;color:var(--text-muted);transition:var(--transition);" onclick="selectTimeSlot(this)">15:00</button>
+              <button type="button" class="time-slot-btn" style="border:1.5px solid var(--border);background:white;border-radius:8px;padding:.35rem .75rem;font-size:.8rem;font-weight:600;color:var(--text-muted);transition:var(--transition);" onclick="selectTimeSlot(this)">15:30</button>
+              <button type="button" class="time-slot-btn" style="border:1.5px solid var(--border);background:white;border-radius:8px;padding:.35rem .75rem;font-size:.8rem;font-weight:600;color:var(--text-muted);transition:var(--transition);" onclick="selectTimeSlot(this)">16:00</button>
+            </div>
+          </div>
+
+          <!-- Reason -->
+          <div class="mb-4">
+            <label class="form-label" style="font-size:.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;">Reason for Visit</label>
+            <textarea class="form-control" rows="3" placeholder="Describe your symptoms or reason for visit…" style="border:1.5px solid var(--border);font-size:.88rem;resize:none;"></textarea>
+          </div>
+
+          <button type="submit" class="btn-auth" onclick="showBookingSuccess(event)">
+            <i class="bi bi-calendar2-check-fill me-2"></i>Confirm Booking
+          </button>
+        </form>
+
+        <!-- Success message (hidden) -->
+        <div id="bookingSuccess" style="display:none;text-align:center;padding:1.5rem 0;">
+          <div style="width:64px;height:64px;background:linear-gradient(135deg,#10b981,#059669);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.8rem;color:white;">
+            <i class="bi bi-check-lg"></i>
+          </div>
+          <h5 style="font-weight:800;color:var(--dark);">Appointment Booked!</h5>
+          <p style="color:var(--text-muted);font-size:.88rem;">You will receive a confirmation email shortly.</p>
+          <button class="btn-primary-sm mt-2" onclick="document.getElementById('bookingSuccess').style.display='none';document.getElementById('bookingForm').style.display='block'">
+            Book Another
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Appointment List ── -->
+    <div class="col-lg-7">
+
+      <!-- Filter tabs -->
+      <div class="d-flex gap-2 mb-4 flex-wrap">
+        <button class="chip active" style="background:var(--primary);color:white;border-color:var(--primary);" onclick="filterAppt(this, 'all')">All</button>
+        <button class="chip" onclick="filterAppt(this, 'upcoming')">Upcoming</button>
+        <button class="chip" onclick="filterAppt(this, 'completed')">Completed</button>
+        <button class="chip" onclick="filterAppt(this, 'cancelled')">Cancelled</button>
+      </div>
+
+      <div class="d-flex flex-column gap-3" id="apptList">
+        {% for appt in appointments %}
+        <div class="appt-card appt-item" data-status="{{ appt.status }}">
+
+          <!-- Doctor avatar placeholder -->
+          <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:white;font-size:1.3rem;flex-shrink:0;border:3px solid rgba(14,165,233,.2);">
+            <i class="bi bi-person-fill"></i>
+          </div>
+
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+              <div>
+                <div style="font-weight:700;font-size:.95rem;color:var(--dark);">{{ appt.doctor }}</div>
+                <div style="font-size:.82rem;color:var(--text-muted);">{{ appt.specialty }}</div>
+              </div>
+              <span class="appt-status status-{{ appt.status }}">{{ appt.status }}</span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 mt-2">
+              <div style="font-size:.82rem;color:var(--text-muted);display:flex;align-items:center;gap:.35rem;">
+                <i class="bi bi-calendar-fill" style="color:var(--primary)"></i>
+                {{ appt.date }}
+              </div>
+              <div style="font-size:.82rem;color:var(--text-muted);display:flex;align-items:center;gap:.35rem;">
+                <i class="bi bi-clock-fill" style="color:var(--secondary)"></i>
+                {{ appt.time }}
+              </div>
+              <div style="font-size:.82rem;color:var(--text-muted);display:flex;align-items:center;gap:.35rem;">
+                <i class="bi bi-{% if appt.type == 'Video Call' %}camera-video-fill{% else %}hospital-fill{% endif %}" style="color:var(--accent)"></i>
+                {{ appt.type }}
+              </div>
+            </div>
+
+            <div style="font-size:.8rem;color:var(--text-muted);margin-top:.4rem;display:flex;align-items:center;gap:.35rem;">
+              <i class="bi bi-geo-alt-fill" style="color:#94a3b8;"></i>{{ appt.location }}
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="d-flex flex-column gap-2" style="flex-shrink:0;">
+            {% if appt.status == 'confirmed' or appt.status == 'pending' %}
+            <button class="btn btn-sm" style="border:1.5px solid var(--primary);color:var(--primary);border-radius:8px;font-size:.78rem;font-weight:600;padding:.3rem .7rem;white-space:nowrap;">
+              <i class="bi bi-pencil-fill me-1"></i>Reschedule
+            </button>
+            <button class="btn btn-sm" style="border:1.5px solid #ef4444;color:#ef4444;border-radius:8px;font-size:.78rem;font-weight:600;padding:.3rem .7rem;">
+              <i class="bi bi-x-lg me-1"></i>Cancel
+            </button>
+            {% elif appt.status == 'completed' %}
+            <button class="btn btn-sm" style="border:1.5px solid var(--accent);color:var(--accent);border-radius:8px;font-size:.78rem;font-weight:600;padding:.3rem .7rem;white-space:nowrap;">
+              <i class="bi bi-star-fill me-1"></i>Rate Doctor
+            </button>
+            {% endif %}
+          </div>
+
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function selectTimeSlot(btn) {
+    document.querySelectorAll('.time-slot-btn').forEach(b => {
+      b.style.borderColor = 'var(--border)';
+      b.style.background  = 'white';
+      b.style.color       = 'var(--text-muted)';
+    });
+    btn.style.borderColor = 'var(--primary)';
+    btn.style.background  = 'rgba(14,165,233,.1)';
+    btn.style.color       = 'var(--primary-d)';
+  }
+
+  function showBookingSuccess(e) {
+    e.preventDefault();
+    document.getElementById('bookingForm').style.display = 'none';
+    document.getElementById('bookingSuccess').style.display = 'block';
+  }
+
+  function filterAppt(btn, status) {
+    document.querySelectorAll('.chip').forEach(c => {
+      c.style.background    = 'white';
+      c.style.color         = 'var(--text-main)';
+      c.style.borderColor   = 'var(--border)';
+    });
+    btn.style.background  = 'var(--primary)';
+    btn.style.color       = 'white';
+    btn.style.borderColor = 'var(--primary)';
+
+    document.querySelectorAll('.appt-item').forEach(item => {
+      if (status === 'all') {
+        item.style.display = '';
+      } else if (status === 'upcoming') {
+        item.style.display = (item.dataset.status === 'confirmed' || item.dataset.status === 'pending') ? '' : 'none';
+      } else {
+        item.style.display = item.dataset.status === status ? '' : 'none';
+      }
+    });
+  }
+
+  // Type option radio toggle style
+  document.querySelectorAll('.type-option').forEach(label => {
+    label.addEventListener('click', () => {
+      document.querySelectorAll('.type-option').forEach(l => {
+        l.style.borderColor = 'var(--border)';
+        l.querySelector('i').style.color = 'var(--text-muted)';
+        l.querySelector('span').style.color = 'var(--text-muted)';
+        l.style.background = 'white';
+      });
+      label.style.borderColor = 'var(--primary)';
+      label.querySelector('i').style.color = 'var(--primary)';
+      label.querySelector('span').style.color = 'var(--primary)';
+      label.style.background = 'rgba(14,165,233,.06)';
+    });
+  });
+</script>
+{% endblock %}

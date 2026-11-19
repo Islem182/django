@@ -1,0 +1,188 @@
+{% extends "smartmed/base.html" %}
+{% load static %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'auth_dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item active">Mon Profil</li>
+      </ol>
+    </nav>
+    <h1 style="font-size:1.9rem;font-weight:800;color:white;margin-bottom:.3rem;">
+      Mon <span style="background:linear-gradient(90deg,#38bdf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Profil</span>
+    </h1>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-8">
+
+      <!-- Messages -->
+      {% if messages %}
+        {% for msg in messages %}
+        <div class="alert alert-{% if msg.tags == 'success' %}success{% elif msg.tags == 'error' %}danger{% else %}info{% endif %} d-flex align-items-center gap-2 mb-4" style="border-radius:12px;">
+          <i class="bi bi-{% if msg.tags == 'success' %}check-circle-fill{% else %}info-circle-fill{% endif %}"></i>
+          {{ msg }}
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST" action="{% url 'auth_profil' %}" novalidate>
+        {% csrf_token %}
+
+        <!-- ── Section : Informations personnelles ── -->
+        <div class="sm-card p-4 mb-4">
+          <h6 style="font-weight:800;color:var(--dark);margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;">
+            <i class="bi bi-person-fill" style="color:var(--primary)"></i>
+            Informations personnelles
+          </h6>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.4rem;">Prénom</label>
+              <div style="position:relative;">
+                <i class="bi bi-person-fill" style="position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+                {{ formulaire_base.prenom }}
+              </div>
+              {% if formulaire_base.prenom.errors %}
+                <div style="color:#ef4444;font-size:.78rem;margin-top:.25rem;">{{ formulaire_base.prenom.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.4rem;">Nom</label>
+              <div style="position:relative;">
+                <i class="bi bi-person-fill" style="position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+                {{ formulaire_base.nom }}
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.4rem;">Email</label>
+              <div style="position:relative;">
+                <i class="bi bi-envelope-fill" style="position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+                {{ formulaire_base.email }}
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.4rem;">Téléphone</label>
+              <div style="position:relative;">
+                <i class="bi bi-telephone-fill" style="position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+                {{ formulaire_base.telephone }}
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.4rem;">Date de naissance</label>
+              <div style="position:relative;">
+                <i class="bi bi-calendar-fill" style="position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+                {{ formulaire_base.date_naissance }}
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.4rem;">Adresse</label>
+              <div style="position:relative;">
+                <i class="bi bi-geo-alt-fill" style="position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+                {{ formulaire_base.adresse }}
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.4rem;">À propos</label>
+              {{ formulaire_base.bio }}
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section médecin (uniquement si rôle médecin) ── -->
+        {% if profil.est_medecin %}
+        <div class="sm-card p-4 mb-4">
+          <h6 style="font-weight:800;color:var(--dark);margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;">
+            <i class="bi bi-person-badge-fill" style="color:#10b981"></i>
+            Informations médicales
+          </h6>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.4rem;">Spécialité</label>
+              <div style="position:relative;">
+                <i class="bi bi-clipboard2-pulse-fill" style="position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+                {{ formulaire_medecin.specialite }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.4rem;">Numéro de licence</label>
+              <div style="position:relative;">
+                <i class="bi bi-card-text" style="position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+                {{ formulaire_medecin.numero_licence }}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Boutons -->
+        <div class="d-flex gap-3 flex-wrap">
+          <button type="submit" class="btn-primary-sm" style="padding:.7rem 2rem;font-size:.9rem;">
+            <i class="bi bi-check-circle-fill me-2"></i>Enregistrer les modifications
+          </button>
+          <a href="{% url 'auth_changer_mdp' %}" class="btn-outline-sm" style="padding:.7rem 1.5rem;font-size:.9rem;">
+            <i class="bi bi-lock-fill me-2"></i>Changer le mot de passe
+          </a>
+          <a href="{% url 'auth_dashboard' %}" class="btn-outline-sm" style="padding:.7rem 1.5rem;font-size:.9rem;border-color:#94a3b8;color:#64748b;">
+            <i class="bi bi-arrow-left me-2"></i>Retour
+          </a>
+        </div>
+
+      </form>
+
+    </div>
+
+    <!-- Carte rôle + déconnexion -->
+    <div class="col-lg-4">
+      <div class="sm-card p-4">
+        <div style="text-align:center;padding:1rem 0;">
+          <div style="width:72px;height:72px;border-radius:50%;margin:0 auto 1rem;
+            background:{% if profil.role == 'admin' %}linear-gradient(135deg,#ef4444,#dc2626)
+                       {% elif profil.role == 'medecin' %}linear-gradient(135deg,#10b981,#059669)
+                       {% else %}linear-gradient(135deg,#0ea5e9,#06b6d4){% endif %};
+            display:flex;align-items:center;justify-content:center;color:white;font-size:1.8rem;">
+            <i class="bi bi-{% if profil.role == 'admin' %}shield-fill{% elif profil.role == 'medecin' %}person-badge-fill{% else %}person-fill{% endif %}"></i>
+          </div>
+          <div style="font-weight:800;font-size:1.05rem;color:var(--dark);">{{ user.get_full_name }}</div>
+          <div style="font-size:.82rem;color:var(--text-muted);margin:.25rem 0;">{{ user.email }}</div>
+          <span style="display:inline-block;border-radius:99px;padding:.25rem .9rem;font-size:.78rem;font-weight:700;margin-top:.5rem;
+            background:{% if profil.role == 'admin' %}#fee2e2;color:#b91c1c
+                       {% elif profil.role == 'medecin' %}#d1fae5;color:#065f46
+                       {% else %}#dbeafe;color:#1e40af{% endif %};">
+            {{ profil.get_role_display }}
+          </span>
+        </div>
+
+        <hr style="border-color:var(--border);margin:1rem 0;">
+
+        <div style="font-size:.8rem;color:var(--text-muted);text-align:center;margin-bottom:.5rem;">
+          Membre depuis le {{ profil.date_creation|date:"d/m/Y" }}
+        </div>
+
+        <a href="{% url 'auth_logout' %}"
+           style="display:block;text-align:center;background:#fee2e2;color:#b91c1c;
+                  border-radius:9px;padding:.6rem;font-weight:700;font-size:.88rem;margin-top:1rem;
+                  transition:.2s;"
+           onmouseover="this.style.background='#ef4444';this.style.color='white'"
+           onmouseout="this.style.background='#fee2e2';this.style.color='#b91c1c'">
+          <i class="bi bi-box-arrow-right me-2"></i>Se déconnecter
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

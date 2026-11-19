@@ -1,0 +1,164 @@
+{% extends "smartmed/auth/base_auth.html" %}
+
+{% block titre %}Inscription{% endblock %}
+
+{% block contenu %}
+
+<div class="auth-titre">Créer un compte</div>
+<div class="auth-sous-titre">Rejoignez SmartMed AI — inscription gratuite en tant que patient</div>
+
+<!-- Erreurs globales du formulaire (ex : mots de passe différents) -->
+{% if formulaire.non_field_errors %}
+  <div class="message-box message-error">
+    <i class="bi bi-x-circle-fill"></i>
+    {% for erreur in formulaire.non_field_errors %}{{ erreur }}{% endfor %}
+  </div>
+{% endif %}
+
+<form method="POST" action="{% url 'auth_inscription' %}" novalidate>
+  {% csrf_token %}
+
+  <!-- Prénom + Nom côte à côte -->
+  <div class="row g-2 mb-0">
+    <div class="col-6">
+      <div class="champ-groupe">
+        <i class="bi bi-person-fill champ-icone"></i>
+        {{ formulaire.prenom }}
+        {% if formulaire.prenom.errors %}
+          <div class="erreur-champ">{{ formulaire.prenom.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="champ-groupe">
+        <i class="bi bi-person-fill champ-icone"></i>
+        {{ formulaire.nom }}
+        {% if formulaire.nom.errors %}
+          <div class="erreur-champ">{{ formulaire.nom.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Email -->
+  <div class="champ-groupe">
+    <i class="bi bi-envelope-fill champ-icone"></i>
+    {{ formulaire.email }}
+    {% if formulaire.email.errors %}
+      <div class="erreur-champ">{{ formulaire.email.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Téléphone -->
+  <div class="champ-groupe">
+    <i class="bi bi-telephone-fill champ-icone"></i>
+    {{ formulaire.telephone }}
+  </div>
+
+  <!-- Date de naissance -->
+  <div class="champ-groupe">
+    <i class="bi bi-calendar-fill champ-icone"></i>
+    {{ formulaire.date_naissance }}
+  </div>
+
+  <!-- Mot de passe -->
+  <div class="champ-groupe" style="position:relative;">
+    <i class="bi bi-lock-fill champ-icone"></i>
+    {{ formulaire.mot_de_passe }}
+    <button type="button" onclick="toggleMdp('pwd1','icone1')"
+      style="position:absolute;right:.9rem;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font-size:1rem;">
+      <i class="bi bi-eye-fill" id="icone1"></i>
+    </button>
+    {% if formulaire.mot_de_passe.errors %}
+      <div class="erreur-champ">{{ formulaire.mot_de_passe.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Confirmation mot de passe -->
+  <div class="champ-groupe" style="position:relative;">
+    <i class="bi bi-lock-fill champ-icone"></i>
+    {{ formulaire.confirmation_mot_de_passe }}
+    <button type="button" onclick="toggleMdp('pwd2','icone2')"
+      style="position:absolute;right:.9rem;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font-size:1rem;">
+      <i class="bi bi-eye-fill" id="icone2"></i>
+    </button>
+    {% if formulaire.confirmation_mot_de_passe.errors %}
+      <div class="erreur-champ">{{ formulaire.confirmation_mot_de_passe.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Barre de force du mot de passe -->
+  <div class="mb-3">
+    <div style="font-size:.75rem;color:#64748b;margin-bottom:.35rem;">Force du mot de passe</div>
+    <div style="height:5px;background:#e2e8f0;border-radius:99px;overflow:hidden;">
+      <div id="barre-force" style="height:100%;width:0%;background:#ef4444;border-radius:99px;transition:.3s;"></div>
+    </div>
+    <div id="texte-force" style="font-size:.72rem;color:#64748b;margin-top:.25rem;"></div>
+  </div>
+
+  <!-- Conditions d'utilisation -->
+  <div class="form-check mb-4">
+    <input class="form-check-input" type="checkbox" id="cgu" required />
+    <label class="form-check-label" for="cgu" style="font-size:.84rem;color:#64748b;">
+      J'accepte les <a href="#" style="color:var(--primary);font-weight:600;">Conditions d'utilisation</a>
+      et la <a href="#" style="color:var(--primary);font-weight:600;">Politique de confidentialité</a>
+    </label>
+  </div>
+
+  <!-- Bouton soumettre -->
+  <button type="submit" class="btn-auth">
+    <i class="bi bi-person-plus-fill me-2"></i>Créer mon compte
+  </button>
+
+</form>
+
+<!-- Lien vers connexion -->
+<p style="text-align:center;margin-top:1.25rem;font-size:.88rem;color:#64748b;">
+  Déjà un compte ?
+  <a href="{% url 'auth_login' %}" style="color:var(--primary);font-weight:700;">Se connecter</a>
+</p>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  /* Afficher / masquer le mot de passe */
+  function toggleMdp(inputId, iconeId) {
+    const input = document.getElementById(inputId);
+    const icone = document.getElementById(iconeId);
+    if (input.type === 'password') {
+      input.type = 'text';
+      icone.className = 'bi bi-eye-slash-fill';
+    } else {
+      input.type = 'password';
+      icone.className = 'bi bi-eye-fill';
+    }
+  }
+
+  /* Calculer la force du mot de passe */
+  document.getElementById('pwd1')?.addEventListener('input', function () {
+    const v     = this.value;
+    const barre = document.getElementById('barre-force');
+    const texte = document.getElementById('texte-force');
+    let score   = 0;
+
+    if (v.length >= 8)           score++;
+    if (/[A-Z]/.test(v))         score++;
+    if (/[0-9]/.test(v))         score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+
+    const niveaux = [
+      { pct: '0%',   couleur: '#ef4444', label: '' },
+      { pct: '25%',  couleur: '#ef4444', label: 'Faible' },
+      { pct: '50%',  couleur: '#f59e0b', label: 'Moyen' },
+      { pct: '75%',  couleur: '#10b981', label: 'Fort' },
+      { pct: '100%', couleur: '#059669', label: 'Très fort' },
+    ];
+
+    barre.style.width      = niveaux[score].pct;
+    barre.style.background = niveaux[score].couleur;
+    texte.textContent      = niveaux[score].label;
+    texte.style.color      = niveaux[score].couleur;
+  });
+</script>
+{% endblock %}

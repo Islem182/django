@@ -1,0 +1,299 @@
+{% extends "smartmed/base.html" %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════════════════════════════════════════════
+     HERO SECTION
+     ══════════════════════════════════════════════════════ -->
+<section class="hero-section">
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+
+      <!-- Left: Text + Search -->
+      <div class="col-lg-6 fade-in">
+
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span style="background:rgba(16,185,129,.15);color:#10b981;border:1px solid rgba(16,185,129,.3);border-radius:99px;padding:.25rem .9rem;font-size:.78rem;font-weight:700;">
+            <span style="display:inline-block;width:7px;height:7px;background:#10b981;border-radius:50%;margin-right:.35rem;"></span>
+            AI-Powered Healthcare
+          </span>
+        </div>
+
+        <h1 class="hero-title mb-4">
+          Your Health,<br>
+          <span class="highlight">Smarter &amp; Faster</span><br>
+          with AI
+        </h1>
+
+        <p class="hero-subtitle mb-4">
+          Connect with top-rated specialists, book appointments instantly, and get intelligent health insights — all in one secure platform.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{% url 'appointments' %}" class="btn btn-primary-sm d-flex align-items-center gap-2" style="padding:.7rem 1.8rem;font-size:.95rem;">
+            <i class="bi bi-calendar2-check-fill"></i> Book Appointment
+          </a>
+          <a href="{% url 'ai_assistant' %}" class="btn btn-outline-sm d-flex align-items-center gap-2" style="padding:.7rem 1.8rem;font-size:.95rem;border-color:rgba(255,255,255,.5);color:white;">
+            <i class="bi bi-robot"></i> Try AI Assistant
+          </a>
+        </div>
+
+        <!-- Stats row -->
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="number">1,200+</div>
+            <div class="label">Patients</div>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <div class="number">48</div>
+            <div class="label">Doctors</div>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <div class="number">15+</div>
+            <div class="label">Specialties</div>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <div class="number">96%</div>
+            <div class="label">Satisfaction</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Hero image + floating cards -->
+      <div class="col-lg-6 fade-in" style="animation-delay:.2s">
+        <div class="hero-image-card">
+          <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&q=80"
+               alt="Medical professional" />
+          <div class="hero-img-overlay"></div>
+
+          <!-- Floating card – top right -->
+          <div class="hero-floating-card top-right" style="animation-delay:.5s">
+            <div style="width:36px;height:36px;background:linear-gradient(135deg,#0ea5e9,#06b6d4);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;">
+              <i class="bi bi-shield-check-fill"></i>
+            </div>
+            <div>
+              <div style="font-size:.82rem;font-weight:700;color:#0f172a;">Verified Doctors</div>
+              <div style="font-size:.7rem;color:#64748b;">Board-certified specialists</div>
+            </div>
+          </div>
+
+          <!-- Floating card – bottom left -->
+          <div class="hero-floating-card bottom-left" style="animation-delay:.8s">
+            <div style="width:36px;height:36px;background:linear-gradient(135deg,#10b981,#059669);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;">
+              <i class="bi bi-robot"></i>
+            </div>
+            <div>
+              <div style="font-size:.82rem;font-weight:700;color:#0f172a;">AI Diagnosis Support</div>
+              <div style="font-size:.7rem;color:#64748b;">Powered by SmartMed AI</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Search Card ── -->
+    <div class="search-card mt-4">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <i class="bi bi-search" style="color:var(--primary);font-size:1.1rem;"></i>
+        <span style="font-weight:700;font-size:.95rem;color:var(--dark);">Find Your Doctor</span>
+      </div>
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label">Specialty</label>
+          <select class="form-select">
+            <option value="">All Specialties</option>
+            <option>Cardiology</option>
+            <option>Neurology</option>
+            <option>Pediatrics</option>
+            <option>Orthopedics</option>
+            <option>Dermatology</option>
+            <option>Ophthalmology</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Doctor Name</label>
+          <div class="position-relative">
+            <i class="bi bi-search position-absolute" style="left:.9rem;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+            <input type="text" class="form-control" placeholder="e.g. Dr. Sarah Johnson…" style="padding-left:2.4rem;" />
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Preferred Date</label>
+          <input type="date" class="form-control" />
+        </div>
+        <div class="col-md-2">
+          <a href="{% url 'doctors' %}" class="btn-search d-block text-center text-decoration-none">
+            <i class="bi bi-search me-1"></i> Search
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     DEPARTMENTS SECTION
+     ══════════════════════════════════════════════════════ -->
+<section class="py-5 bg-light-sm">
+  <div class="container">
+
+    <div class="text-center mb-5">
+      <div class="section-badge">Our Departments</div>
+      <h2 class="section-title">Comprehensive Medical <span class="gradient-text">Specialties</span></h2>
+      <p class="text-muted mt-2" style="max-width:520px;margin:0 auto;">From routine check-ups to complex procedures, our specialists are ready to care for you.</p>
+    </div>
+
+    <div class="row g-3 stagger">
+      {% for dept in departments %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="dept-card h-100">
+          <div class="dept-icon" style="background:{{ dept.color }};">
+            <i class="bi {{ dept.icon }}"></i>
+          </div>
+          <div class="dept-name">{{ dept.name }}</div>
+          <div class="dept-count">{{ dept.doctors }} Doctors</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     FEATURED DOCTORS
+     ══════════════════════════════════════════════════════ -->
+<section class="py-5">
+  <div class="container">
+
+    <div class="d-flex justify-content-between align-items-end mb-5 flex-wrap gap-3">
+      <div>
+        <div class="section-badge">Top Rated</div>
+        <h2 class="section-title">Our <span class="gradient-text">Featured Doctors</span></h2>
+      </div>
+      <a href="{% url 'doctors' %}" class="btn-outline-sm">View All Doctors <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+
+    <div class="row g-4 stagger">
+      {% for doctor in doctors %}
+      <div class="col-md-4">
+        <div class="doctor-card h-100">
+          <div class="card-img-wrap">
+            <img src="{{ doctor.image }}" alt="{{ doctor.name }}" />
+            <span class="specialty-badge">{{ doctor.specialty }}</span>
+          </div>
+          <div class="card-body">
+            <div class="doctor-name">{{ doctor.name }}</div>
+            <div class="d-flex align-items-center gap-1 mb-2">
+              <span class="rating-stars">
+                {% for i in "12345" %}<i class="bi bi-star-fill"></i>{% endfor %}
+              </span>
+              <span class="rating-text ms-1">{{ doctor.rating }} ({{ doctor.reviews }} reviews)</span>
+            </div>
+            <div class="d-flex align-items-center gap-1 mb-2" style="font-size:.82rem;color:var(--text-muted);">
+              <i class="bi bi-building-fill" style="color:var(--primary)"></i>
+              {{ doctor.hospital }}
+            </div>
+            <div class="d-flex align-items-center gap-1 mb-3" style="font-size:.82rem;color:var(--text-muted);">
+              <i class="bi bi-clock-fill" style="color:var(--secondary)"></i>
+              {{ doctor.experience }} experience
+            </div>
+            <div class="mb-3">
+              {% for day in doctor.availability %}
+              <span class="avail-day">{{ day }}</span>
+              {% endfor %}
+            </div>
+            <a href="{% url 'appointments' %}" class="btn-book">Book Appointment</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     SERVICES SECTION
+     ══════════════════════════════════════════════════════ -->
+<section class="py-5 bg-light-sm">
+  <div class="container">
+
+    <div class="text-center mb-5">
+      <div class="section-badge">What We Offer</div>
+      <h2 class="section-title">Intelligent <span class="gradient-text">Healthcare Services</span></h2>
+    </div>
+
+    <div class="row g-4 stagger">
+      <div class="col-sm-6 col-lg-3">
+        <div class="service-card h-100">
+          <div class="service-icon"><i class="bi bi-calendar2-check-fill"></i></div>
+          <div class="service-title">Easy Booking</div>
+          <div class="service-desc">Book appointments with top specialists in just a few clicks, 24/7.</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="service-card h-100">
+          <div class="service-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="bi bi-robot"></i></div>
+          <div class="service-title">AI Health Assistant</div>
+          <div class="service-desc">Get instant, evidence-based answers to your medical questions from our AI.</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="service-card h-100">
+          <div class="service-icon" style="background:linear-gradient(135deg,#8b5cf6,#6366f1)"><i class="bi bi-file-medical-fill"></i></div>
+          <div class="service-title">Digital Records</div>
+          <div class="service-desc">Access your complete medical history, prescriptions and test results anytime.</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="service-card h-100">
+          <div class="service-icon" style="background:linear-gradient(135deg,#f59e0b,#f97316)"><i class="bi bi-camera-video-fill"></i></div>
+          <div class="service-title">Video Consultations</div>
+          <div class="service-desc">Consult with your doctor from home via secure HD video calls.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     CTA BANNER
+     ══════════════════════════════════════════════════════ -->
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-center g-4" style="background:linear-gradient(135deg,#0f172a,#1e3a5f);border-radius:var(--radius-xl);padding:3rem 2.5rem;overflow:hidden;position:relative;">
+      <!-- Background blobs -->
+      <div style="position:absolute;top:-80px;right:-80px;width:300px;height:300px;background:var(--primary);border-radius:50%;opacity:.08;"></div>
+      <div style="position:absolute;bottom:-60px;left:5%;width:200px;height:200px;background:var(--secondary);border-radius:50%;opacity:.08;"></div>
+
+      <div class="col-lg-8 position-relative">
+        <div class="section-badge">Get Started Today</div>
+        <h2 class="section-title text-white mt-2">Ready to Experience <br><span style="background:linear-gradient(90deg,#38bdf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Smarter Healthcare?</span></h2>
+        <p style="color:rgba(255,255,255,.7);margin-top:.75rem;max-width:480px;">Join over 1,200 patients already benefiting from AI-assisted healthcare. Create your free account in minutes.</p>
+      </div>
+      <div class="col-lg-4 d-flex gap-3 justify-content-lg-end flex-wrap position-relative">
+        <a href="{% url 'register' %}" class="btn-primary-sm d-flex align-items-center gap-2" style="padding:.8rem 2rem;font-size:.95rem;">
+          <i class="bi bi-person-plus-fill"></i> Create Account
+        </a>
+        <a href="{% url 'doctors' %}" class="btn-outline-sm d-flex align-items-center gap-2" style="padding:.8rem 2rem;font-size:.95rem;border-color:rgba(255,255,255,.4);color:white;">
+          <i class="bi bi-search"></i> Find Doctors
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

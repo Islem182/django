@@ -1,0 +1,203 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block titre %}SmartMed AI{% endblock %} – SmartMed AI</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <!-- CSS SmartMed -->
+  <link rel="stylesheet" href="{% static 'css/smartmed.css' %}" />
+
+  <style>
+    /* ── Variables réutilisées ── */
+    :root {
+      --primary:   #0ea5e9;
+      --secondary: #06b6d4;
+      --accent:    #10b981;
+      --dark:      #0f172a;
+      --border:    #e2e8f0;
+    }
+
+    /* ── Fond dégradé commun aux pages auth ── */
+    .auth-page {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #0ea5e9 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Cercles décoratifs flous en arrière-plan */
+    .auth-page::before {
+      content: '';
+      position: fixed; top: -150px; left: -150px;
+      width: 400px; height: 400px;
+      background: rgba(14,165,233,.12);
+      border-radius: 50%; pointer-events: none;
+    }
+    .auth-page::after {
+      content: '';
+      position: fixed; bottom: -100px; right: -100px;
+      width: 300px; height: 300px;
+      background: rgba(6,182,212,.1);
+      border-radius: 50%; pointer-events: none;
+    }
+
+    /* ── Carte blanche centrale ── */
+    .auth-card {
+      background: white;
+      border-radius: 24px;
+      padding: 2.5rem 2.25rem;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Logo ── */
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      justify-content: center;
+      margin-bottom: 1.75rem;
+    }
+    .auth-logo .icone {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 1.2rem;
+    }
+    .auth-logo .nom {
+      font-size: 1.3rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .auth-logo .ai { color: var(--accent); font-weight: 900; -webkit-text-fill-color: var(--accent); }
+
+    /* ── Titres ── */
+    .auth-titre     { font-size: 1.55rem; font-weight: 800; color: var(--dark); text-align: center; margin-bottom: .3rem; }
+    .auth-sous-titre { font-size: .88rem; color: #64748b; text-align: center; margin-bottom: 1.75rem; }
+
+    /* ── Champ de saisie avec icône ── */
+    .champ-groupe {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+    .champ-icone {
+      position: absolute; left: .9rem; top: 50%; transform: translateY(-50%);
+      color: #94a3b8; font-size: 1rem; pointer-events: none;
+    }
+    /* Ajustement si textarea (top fixe) */
+    .champ-icone.haut { top: .85rem; transform: none; }
+
+    .auth-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: .7rem 1rem .7rem 2.6rem;
+      font-size: .9rem;
+      background: #f8fafc;
+      transition: border-color .2s, box-shadow .2s;
+      font-family: inherit;
+    }
+    .auth-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 0 0 3px rgba(14,165,233,.12);
+    }
+    .auth-input.is-invalid { border-color: #ef4444; }
+
+    /* ── Bouton principal ── */
+    .btn-auth {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border: none; color: white;
+      border-radius: 9px; padding: .8rem;
+      font-weight: 700; font-size: .95rem;
+      width: 100%; cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 4px 14px rgba(14,165,233,.4);
+    }
+    .btn-auth:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(14,165,233,.5); color: white; }
+
+    /* ── Messages Django (succès, erreur, info) ── */
+    .message-box {
+      border-radius: 9px; padding: .75rem 1rem;
+      font-size: .88rem; font-weight: 500;
+      display: flex; align-items: center; gap: .6rem;
+      margin-bottom: 1rem;
+    }
+    .message-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .message-error   { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .message-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .message-info    { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+
+    /* ── Erreurs de champ ── */
+    .erreur-champ { font-size: .78rem; color: #ef4444; margin-top: .25rem; }
+
+    /* ── Lien retour ── */
+    .lien-retour {
+      text-align: center; margin-top: 1rem;
+      font-size: .82rem; color: #64748b;
+    }
+    .lien-retour a { color: var(--primary); font-weight: 600; }
+  </style>
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card">
+
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="icone"><i class="bi bi-heart-pulse-fill"></i></div>
+      <span class="nom">SmartMed<span class="ai"> AI</span></span>
+    </div>
+
+    <!-- Messages Django (succès, erreurs, avertissements) -->
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="message-box message-{{ msg.tags }}">
+          {% if msg.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
+          {% elif msg.tags == 'error' %}<i class="bi bi-x-circle-fill"></i>
+          {% elif msg.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+          {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Contenu spécifique à chaque page -->
+    {% block contenu %}{% endblock %}
+
+    <!-- Lien retour vers l'accueil -->
+    <div class="lien-retour mt-3">
+      <a href="{% url 'home' %}" style="color:#94a3b8;">
+        <i class="bi bi-arrow-left me-1"></i>Retour à l'accueil
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

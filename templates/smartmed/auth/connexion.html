@@ -1,0 +1,88 @@
+{% extends "smartmed/auth/base_auth.html" %}
+
+{% block titre %}Connexion{% endblock %}
+
+{% block contenu %}
+
+<div class="auth-titre">Bon retour 👋</div>
+<div class="auth-sous-titre">Connectez-vous à votre compte SmartMed AI</div>
+
+<form method="POST" action="{% url 'auth_login' %}" novalidate>
+  {% csrf_token %}
+
+  <!-- Email -->
+  <div class="champ-groupe">
+    <i class="bi bi-envelope-fill champ-icone"></i>
+    {{ formulaire.email }}
+    {% if formulaire.email.errors %}
+      <div class="erreur-champ">{{ formulaire.email.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Mot de passe -->
+  <div class="champ-groupe" style="position:relative;">
+    <i class="bi bi-lock-fill champ-icone"></i>
+    {{ formulaire.mot_de_passe }}
+    <button type="button" onclick="toggleMdp()"
+      style="position:absolute;right:.9rem;top:50%;transform:translateY(-50%);
+             background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font-size:1rem;">
+      <i class="bi bi-eye-fill" id="icone-pwd"></i>
+    </button>
+    {% if formulaire.mot_de_passe.errors %}
+      <div class="erreur-champ">{{ formulaire.mot_de_passe.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Se souvenir + Mot de passe oublié -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="form-check" style="margin:0;">
+      {{ formulaire.se_souvenir }}
+      <label class="form-check-label" for="{{ formulaire.se_souvenir.id_for_label }}"
+             style="font-size:.85rem;color:#64748b;">
+        Se souvenir de moi
+      </label>
+    </div>
+    <a href="{% url 'auth_mdp_oublie' %}"
+       style="font-size:.85rem;color:var(--primary);font-weight:600;">
+      Mot de passe oublié ?
+    </a>
+  </div>
+
+  <button type="submit" class="btn-auth">
+    <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+  </button>
+</form>
+
+<!-- Séparateur -->
+<div style="display:flex;align-items:center;gap:.75rem;margin:1.25rem 0;color:#94a3b8;font-size:.82rem;">
+  <div style="flex:1;height:1px;background:#e2e8f0;"></div>
+  Pas encore de compte ?
+  <div style="flex:1;height:1px;background:#e2e8f0;"></div>
+</div>
+
+<a href="{% url 'auth_inscription' %}"
+   style="display:block;text-align:center;border:2px solid var(--primary);
+          border-radius:9px;padding:.7rem;font-weight:700;font-size:.9rem;
+          color:var(--primary);transition:.2s;"
+   onmouseover="this.style.background='var(--primary)';this.style.color='white'"
+   onmouseout="this.style.background='transparent';this.style.color='var(--primary)'">
+  <i class="bi bi-person-plus-fill me-2"></i>Créer un compte patient
+</a>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function toggleMdp() {
+    const inp   = document.getElementById('pwdLogin');
+    const icone = document.getElementById('icone-pwd');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      icone.className = 'bi bi-eye-slash-fill';
+    } else {
+      inp.type = 'password';
+      icone.className = 'bi bi-eye-fill';
+    }
+  }
+</script>
+{% endblock %}

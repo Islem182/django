@@ -1,0 +1,184 @@
+{% extends "smartmed/base.html" %}
+{% load static %}
+
+{% block title %}Medical Records{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item active">Medical Records</li>
+      </ol>
+    </nav>
+    <h1 style="font-size:2rem;font-weight:800;color:white;margin-bottom:.4rem;">
+      Medical <span style="background:linear-gradient(90deg,#38bdf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Records</span>
+    </h1>
+    <p style="color:rgba(255,255,255,.7);font-size:.95rem;">Your complete health history, prescriptions and clinical notes.</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+
+    <!-- ── Patient Info Card ── -->
+    <div class="col-12">
+      <div class="sm-card p-4" style="background:linear-gradient(135deg,var(--dark),#1e3a5f);color:white;overflow:hidden;position:relative;">
+        <div style="position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(14,165,233,.15);border-radius:50%;"></div>
+        <div class="row align-items-center g-4">
+          <div class="col-auto">
+            <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:2rem;color:white;border:4px solid rgba(255,255,255,.2);">
+              <i class="bi bi-person-fill"></i>
+            </div>
+          </div>
+          <div class="col">
+            <h4 style="font-weight:800;margin-bottom:.25rem;">{{ records.patient }}</h4>
+            <div style="font-size:.88rem;opacity:.75;display:flex;flex-wrap:wrap;gap:1.5rem;">
+              <span><i class="bi bi-calendar-fill me-1"></i>DOB: {{ records.dob }}</span>
+              <span><i class="bi bi-droplet-fill me-1" style="color:#ef4444;"></i>Blood Type: <strong>{{ records.blood_type }}</strong></span>
+              <span><i class="bi bi-shield-fill me-1" style="color:var(--accent);"></i>Patient ID: #SM-00412</span>
+            </div>
+          </div>
+          <div class="col-auto">
+            <button class="btn" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:white;border-radius:10px;font-size:.85rem;font-weight:600;padding:.5rem 1.2rem;">
+              <i class="bi bi-download me-2"></i>Export PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Left Column -->
+    <div class="col-lg-4 d-flex flex-column gap-4">
+
+      <!-- Allergies -->
+      <div class="sm-card p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div style="width:38px;height:38px;background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:11px;display:flex;align-items:center;justify-content:center;color:white;font-size:1rem;">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          </div>
+          <h6 style="font-weight:800;color:var(--dark);margin:0;">Allergies</h6>
+        </div>
+        <div>
+          {% for allergy in records.allergies %}
+          <span class="allergy-badge">
+            <i class="bi bi-exclamation-circle me-1"></i>{{ allergy }}
+          </span>
+          {% endfor %}
+          {% if not records.allergies %}
+          <span style="font-size:.85rem;color:var(--text-muted);">No known allergies</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Chronic Conditions -->
+      <div class="sm-card p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div style="width:38px;height:38px;background:linear-gradient(135deg,#f59e0b,#f97316);border-radius:11px;display:flex;align-items:center;justify-content:center;color:white;font-size:1rem;">
+            <i class="bi bi-heart-pulse-fill"></i>
+          </div>
+          <h6 style="font-weight:800;color:var(--dark);margin:0;">Chronic Conditions</h6>
+        </div>
+        <ul style="list-style:none;padding:0;margin:0;">
+          {% for cond in records.conditions %}
+          <li style="display:flex;align-items:center;gap:.5rem;font-size:.87rem;color:var(--text-main);padding:.4rem 0;border-bottom:1px solid var(--border);">
+            <i class="bi bi-dot" style="color:var(--primary);font-size:1.3rem;"></i>
+            {{ cond }}
+          </li>
+          {% empty %}
+          <li style="font-size:.85rem;color:var(--text-muted);">No chronic conditions</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Active Prescriptions -->
+      <div class="sm-card p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div style="width:38px;height:38px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:11px;display:flex;align-items:center;justify-content:center;color:white;font-size:1rem;">
+            <i class="bi bi-capsule-pill"></i>
+          </div>
+          <h6 style="font-weight:800;color:var(--dark);margin:0;">Prescriptions</h6>
+        </div>
+
+        <div class="d-flex flex-column gap-3">
+          {% for rx in records.prescriptions %}
+          <div class="prescription-card">
+            <div class="d-flex justify-content-between align-items-start mb-1">
+              <div style="font-weight:700;font-size:.9rem;color:var(--dark);">{{ rx.drug }}</div>
+              <span class="rx-status-{{ rx.status }}" style="font-size:.75rem;">
+                <i class="bi bi-{% if rx.status == 'active' %}check-circle-fill{% else %}x-circle-fill{% endif %} me-1"></i>
+                {{ rx.status|capfirst }}
+              </span>
+            </div>
+            <div style="font-size:.8rem;color:var(--text-muted);">{{ rx.dosage }}</div>
+            <div style="font-size:.78rem;color:var(--text-muted);margin-top:.3rem;">
+              <i class="bi bi-person-fill me-1" style="color:var(--primary)"></i>{{ rx.prescribed_by }}<br>
+              <i class="bi bi-calendar-range me-1" style="color:var(--secondary)"></i>{{ rx.start }} → {{ rx.end }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column – Consultation Timeline -->
+    <div class="col-lg-8">
+      <div class="sm-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h6 style="font-weight:800;color:var(--dark);font-size:1rem;margin:0;">Consultation History</h6>
+            <div style="font-size:.82rem;color:var(--text-muted);">{{ records.consultations|length }} consultations recorded</div>
+          </div>
+          <div class="d-flex gap-2">
+            <select class="form-select form-select-sm" style="width:auto;font-size:.82rem;border:1.5px solid var(--border);">
+              <option>All Time</option>
+              <option>Last 6 Months</option>
+              <option>This Year</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="padding-left:.5rem;">
+          {% for consult in records.consultations %}
+          <div class="timeline-item">
+            <div class="sm-card p-3" style="margin:0;">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                <div>
+                  <div style="font-weight:700;font-size:.95rem;color:var(--dark);">{{ consult.diagnosis }}</div>
+                  <div style="font-size:.82rem;color:var(--text-muted);">
+                    <i class="bi bi-person-badge-fill me-1" style="color:var(--primary)"></i>{{ consult.doctor }}
+                    <span class="ms-2 me-2">·</span>
+                    <i class="bi bi-clipboard2-pulse-fill me-1" style="color:var(--secondary)"></i>{{ consult.specialty }}
+                  </div>
+                </div>
+                <div style="background:rgba(14,165,233,.08);color:var(--primary-d);border-radius:8px;padding:.25rem .75rem;font-size:.78rem;font-weight:700;white-space:nowrap;">
+                  <i class="bi bi-calendar-fill me-1"></i>{{ consult.date }}
+                </div>
+              </div>
+              <div style="background:#f8fafc;border-radius:8px;padding:.75rem;border-left:3px solid var(--primary);font-size:.85rem;color:var(--text-main);line-height:1.6;">
+                <i class="bi bi-chat-left-text-fill me-2" style="color:var(--primary)"></i>
+                {{ consult.notes }}
+              </div>
+              <div class="d-flex gap-2 mt-2">
+                <button class="btn btn-sm" style="border:1px solid var(--border);border-radius:7px;font-size:.77rem;color:var(--text-muted);padding:.25rem .7rem;">
+                  <i class="bi bi-paperclip me-1"></i>Attachments
+                </button>
+                <button class="btn btn-sm" style="border:1px solid var(--border);border-radius:7px;font-size:.77rem;color:var(--text-muted);padding:.25rem .7rem;">
+                  <i class="bi bi-printer-fill me-1"></i>Print
+                </button>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "smartmed/auth/base_auth.html" %}
+
+{% block titre %}Nouveau mot de passe{% endblock %}
+
+{% block contenu %}
+
+<div class="auth-titre">Nouveau mot de passe</div>
+<div class="auth-sous-titre">
+  Compte : <strong style="color:var(--primary);">{{ email }}</strong>
+</div>
+
+<form method="POST" action="{% url 'auth_reinitialiser_mdp' %}" novalidate>
+  {% csrf_token %}
+
+  {% if formulaire.non_field_errors %}
+    <div class="message-box message-error">
+      <i class="bi bi-x-circle-fill"></i>
+      {% for e in formulaire.non_field_errors %}{{ e }}{% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Nouveau mot de passe -->
+  <div class="champ-groupe" style="position:relative;">
+    <i class="bi bi-lock-fill champ-icone"></i>
+    {{ formulaire.nouveau_mot_de_passe }}
+    <button type="button" onclick="toggle('newPwd1','i1')"
+      style="position:absolute;right:.9rem;top:50%;transform:translateY(-50%);
+             background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font-size:1rem;">
+      <i class="bi bi-eye-fill" id="i1"></i>
+    </button>
+    {% if formulaire.nouveau_mot_de_passe.errors %}
+      <div class="erreur-champ">{{ formulaire.nouveau_mot_de_passe.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Confirmation -->
+  <div class="champ-groupe" style="position:relative;">
+    <i class="bi bi-lock-fill champ-icone"></i>
+    {{ formulaire.confirmation }}
+    <button type="button" onclick="toggle('newPwd2','i2')"
+      style="position:absolute;right:.9rem;top:50%;transform:translateY(-50%);
+             background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font-size:1rem;">
+      <i class="bi bi-eye-fill" id="i2"></i>
+    </button>
+    {% if formulaire.confirmation.errors %}
+      <div class="erreur-champ">{{ formulaire.confirmation.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Barre de force -->
+  <div class="mb-3">
+    <div style="height:5px;background:#e2e8f0;border-radius:99px;overflow:hidden;">
+      <div id="barre" style="height:100%;width:0%;background:#ef4444;border-radius:99px;transition:.3s;"></div>
+    </div>
+  </div>
+
+  <button type="submit" class="btn-auth">
+    <i class="bi bi-check-circle-fill me-2"></i>Enregistrer le nouveau mot de passe
+  </button>
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function toggle(id, iconId) {
+    const inp = document.getElementById(id);
+    const ico = document.getElementById(iconId);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    ico.className = inp.type === 'text' ? 'bi bi-eye-slash-fill' : 'bi bi-eye-fill';
+  }
+
+  document.getElementById('newPwd1')?.addEventListener('input', function () {
+    const v = this.value; let s = 0;
+    if (v.length >= 8)           s++;
+    if (/[A-Z]/.test(v))         s++;
+    if (/[0-9]/.test(v))         s++;
+    if (/[^A-Za-z0-9]/.test(v)) s++;
+    const c = ['#ef4444','#ef4444','#f59e0b','#10b981','#059669'][s];
+    const p = ['0%','25%','50%','75%','100%'][s];
+    document.getElementById('barre').style.width = p;
+    document.getElementById('barre').style.background = c;
+  });
+</script>
+{% endblock %}

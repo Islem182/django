@@ -1,0 +1,178 @@
+{% extends "smartmed/base.html" %}
+{% load static %}
+
+{% block title %}Mon Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 style="font-size:1.9rem;font-weight:800;color:white;margin-bottom:.3rem;">
+      Bonjour, <span style="background:linear-gradient(90deg,#38bdf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+        {{ user.first_name }} {{ user.last_name }}
+      </span> 👋
+    </h1>
+    <p style="color:rgba(255,255,255,.7);font-size:.92rem;">
+      <i class="bi bi-person-circle me-1"></i>Espace Patient
+      &nbsp;·&nbsp;
+      <i class="bi bi-envelope me-1"></i>{{ user.email }}
+    </p>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- Cartes statistiques -->
+  <div class="row g-4 mb-5 stagger">
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#0ea5e9,#06b6d4);">
+          <i class="bi bi-calendar2-check-fill"></i>
+        </div>
+        <div class="stat-value">{{ nb_consultations }}</div>
+        <div class="stat-label">Consultations passées</div>
+        <div class="stat-trend trend-up"><i class="bi bi-arrow-up-short"></i> Depuis votre inscription</div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#059669);">
+          <i class="bi bi-calendar-event-fill"></i>
+        </div>
+        <div class="stat-value">{{ rendez_vous_a_venir|length }}</div>
+        <div class="stat-label">RDV à venir</div>
+        <div class="stat-trend" style="color:#0ea5e9;">
+          <i class="bi bi-clock me-1"></i>Prochain : {{ prochain_rdv }}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#8b5cf6,#6366f1);">
+          <i class="bi bi-capsule-pill"></i>
+        </div>
+        <div class="stat-value">{{ nb_prescriptions }}</div>
+        <div class="stat-label">Prescriptions actives</div>
+        <div class="stat-trend" style="color:#8b5cf6;"><i class="bi bi-info-circle me-1"></i>En cours</div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#f97316);">
+          <i class="bi bi-robot"></i>
+        </div>
+        <div class="stat-value">12</div>
+        <div class="stat-label">Questions posées à l'IA</div>
+        <div class="stat-trend trend-up"><i class="bi bi-arrow-up-short"></i> Ce mois</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Prochains rendez-vous + Actions rapides -->
+  <div class="row g-4">
+
+    <!-- Prochains RDV -->
+    <div class="col-lg-8">
+      <div class="sm-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 style="font-weight:800;color:var(--dark);margin:0;">
+            <i class="bi bi-calendar2-check-fill me-2" style="color:var(--primary)"></i>
+            Prochains rendez-vous
+          </h5>
+          <a href="{% url 'appointments' %}" class="btn-primary-sm" style="font-size:.8rem;padding:.35rem 1rem;">
+            Voir tout
+          </a>
+        </div>
+
+        {% if rendez_vous_a_venir %}
+          <div class="d-flex flex-column gap-3">
+            {% for rdv in rendez_vous_a_venir %}
+            <div style="display:flex;align-items:center;gap:1rem;padding:.9rem 1rem;
+                        background:#f8fafc;border-radius:12px;border:1px solid var(--border);">
+              <div style="width:46px;height:46px;border-radius:50%;
+                          background:linear-gradient(135deg,var(--primary),var(--secondary));
+                          display:flex;align-items:center;justify-content:center;
+                          color:white;font-size:1.1rem;flex-shrink:0;">
+                <i class="bi bi-person-fill"></i>
+              </div>
+              <div class="flex-grow-1">
+                <div style="font-weight:700;font-size:.92rem;color:var(--dark);">{{ rdv.doctor }}</div>
+                <div style="font-size:.8rem;color:var(--text-muted);">{{ rdv.specialty }}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:.82rem;font-weight:700;color:var(--dark);">{{ rdv.date }}</div>
+                <div style="font-size:.78rem;color:var(--text-muted);">{{ rdv.time }}</div>
+              </div>
+              <span class="appt-status status-{{ rdv.status }}">{{ rdv.status }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div style="text-align:center;padding:2rem 0;color:var(--text-muted);">
+            <i class="bi bi-calendar-x" style="font-size:2.5rem;opacity:.4;"></i>
+            <p class="mt-2 mb-3">Aucun rendez-vous à venir</p>
+            <a href="{% url 'appointments' %}" class="btn-primary-sm">Prendre un rendez-vous</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Actions rapides + Infos profil -->
+    <div class="col-lg-4 d-flex flex-column gap-4">
+
+      <!-- Infos profil -->
+      <div class="sm-card p-4">
+        <div style="display:flex;align-items:center;gap:.9rem;margin-bottom:1rem;">
+          <div style="width:52px;height:52px;border-radius:50%;
+                      background:linear-gradient(135deg,var(--primary),var(--secondary));
+                      display:flex;align-items:center;justify-content:center;
+                      color:white;font-size:1.4rem;flex-shrink:0;">
+            <i class="bi bi-person-fill"></i>
+          </div>
+          <div>
+            <div style="font-weight:700;color:var(--dark);">{{ user.get_full_name }}</div>
+            <div style="font-size:.8rem;color:var(--text-muted);">{{ user.email }}</div>
+          </div>
+        </div>
+        {% if profil.telephone %}
+        <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:.4rem;">
+          <i class="bi bi-telephone-fill me-2" style="color:var(--primary)"></i>{{ profil.telephone }}
+        </div>
+        {% endif %}
+        {% if profil.date_naissance %}
+        <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:.75rem;">
+          <i class="bi bi-calendar-fill me-2" style="color:var(--secondary)"></i>{{ profil.date_naissance }}
+        </div>
+        {% endif %}
+        <a href="{% url 'auth_profil' %}" class="btn-outline-sm d-block text-center" style="font-size:.82rem;padding:.4rem;">
+          <i class="bi bi-pencil-fill me-1"></i>Modifier mon profil
+        </a>
+      </div>
+
+      <!-- Actions rapides -->
+      <div class="sm-card p-4">
+        <h6 style="font-weight:800;color:var(--dark);margin-bottom:1rem;">Actions rapides</h6>
+        <div class="d-flex flex-column gap-2">
+          <a href="{% url 'appointments' %}" class="btn-primary-sm text-center" style="font-size:.85rem;">
+            <i class="bi bi-calendar-plus-fill me-2"></i>Prendre un RDV
+          </a>
+          <a href="{% url 'doctors' %}" class="btn-outline-sm text-center" style="font-size:.85rem;">
+            <i class="bi bi-search me-2"></i>Trouver un médecin
+          </a>
+          <a href="{% url 'medical_records' %}" class="btn-outline-sm text-center" style="font-size:.85rem;">
+            <i class="bi bi-file-medical-fill me-2"></i>Mes dossiers médicaux
+          </a>
+          <a href="{% url 'ai_assistant' %}" class="btn-outline-sm text-center" style="font-size:.85rem;">
+            <i class="bi bi-robot me-2"></i>Assistant IA
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
