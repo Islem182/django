@@ -1,0 +1,99 @@
+{% extends "smartmed/base.html" %}
+{% load static %}
+
+{% block title %}Candidatures médecins{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 style="font-size:1.9rem;font-weight:800;color:white;margin-bottom:.3rem;">
+      <span style="background:linear-gradient(90deg,#10b981,#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+        Candidatures
+      </span> médecins
+    </h1>
+    <p style="color:rgba(255,255,255,.7);font-size:.92rem;">
+      <i class="bi bi-shield-fill me-1"></i>{{ nb_en_attente }} candidature(s) en attente de vérification
+    </p>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'auth_admin_candidatures' %}"
+       class="btn btn-sm {% if not statut_filtre %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+      Toutes
+    </a>
+    {% for valeur, libelle in statuts %}
+      <a href="{% url 'auth_admin_candidatures' %}?statut={{ valeur }}"
+         class="btn btn-sm {% if statut_filtre == valeur %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+        {{ libelle }}
+      </a>
+    {% endfor %}
+    <a href="{% url 'auth_dashboard_admin' %}" class="btn btn-sm btn-outline-secondary ms-auto">
+      <i class="bi bi-arrow-left me-1"></i>Tableau de bord
+    </a>
+  </div>
+
+  <div class="sm-card p-4">
+    {% if candidatures %}
+    <div class="table-responsive">
+      <table class="table table-borderless align-middle" style="font-size:.87rem;">
+        <thead style="background:#f8fafc;">
+          <tr>
+            <th style="padding:.7rem 1rem;color:var(--text-muted);font-weight:700;font-size:.75rem;text-transform:uppercase;">Candidat</th>
+            <th style="padding:.7rem 1rem;color:var(--text-muted);font-weight:700;font-size:.75rem;text-transform:uppercase;">Spécialité</th>
+            <th style="padding:.7rem 1rem;color:var(--text-muted);font-weight:700;font-size:.75rem;text-transform:uppercase;">Licence</th>
+            <th style="padding:.7rem 1rem;color:var(--text-muted);font-weight:700;font-size:.75rem;text-transform:uppercase;">Soumise le</th>
+            <th style="padding:.7rem 1rem;color:var(--text-muted);font-weight:700;font-size:.75rem;text-transform:uppercase;">Statut</th>
+            <th style="padding:.7rem 1rem;color:var(--text-muted);font-weight:700;font-size:.75rem;text-transform:uppercase;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for candidature in candidatures %}
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:.7rem 1rem;">
+              <strong>{{ candidature.nom_complet }}</strong>
+              <div style="font-size:.78rem;color:var(--text-muted);">{{ candidature.utilisateur.email }}</div>
+            </td>
+            <td style="padding:.7rem 1rem;">{{ candidature.specialite }}</td>
+            <td style="padding:.7rem 1rem;color:var(--text-muted);">{{ candidature.numero_licence }}</td>
+            <td style="padding:.7rem 1rem;color:var(--text-muted);">
+              {{ candidature.date_soumission|date:"d/m/Y H:i" }}
+            </td>
+            <td style="padding:.7rem 1rem;">
+              {% if candidature.est_en_attente %}
+                <span style="background:#fef3c7;color:#92400e;border-radius:99px;padding:.2rem .75rem;font-size:.75rem;font-weight:700;">
+                  <i class="bi bi-hourglass-split me-1"></i>En attente
+                </span>
+              {% elif candidature.est_approuvee %}
+                <span style="background:#d1fae5;color:#065f46;border-radius:99px;padding:.2rem .75rem;font-size:.75rem;font-weight:700;">
+                  <i class="bi bi-check-circle-fill me-1"></i>Approuvée
+                </span>
+              {% else %}
+                <span style="background:#fee2e2;color:#b91c1c;border-radius:99px;padding:.2rem .75rem;font-size:.75rem;font-weight:700;">
+                  <i class="bi bi-x-circle-fill me-1"></i>Refusée
+                </span>
+              {% endif %}
+            </td>
+            <td style="padding:.7rem 1rem;">
+              <a href="{% url 'auth_admin_candidature' candidature.id %}"
+                 style="background:var(--primary);border:none;color:white;border-radius:7px;
+                        padding:.35rem .8rem;font-size:.8rem;font-weight:600;text-decoration:none;">
+                <i class="bi bi-search me-1"></i>Examiner
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:3rem 0;color:var(--text-muted);">
+      <i class="bi bi-file-earmark-person" style="font-size:3rem;opacity:.3;"></i>
+      <p class="mt-3">Aucune candidature pour ce filtre.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

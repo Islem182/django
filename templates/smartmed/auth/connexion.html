@@ -53,6 +53,25 @@
   </button>
 </form>
 
+{% if email_a_verifier %}
+<!-- Renvoi du lien après inscription ou tentative de connexion non vérifiée -->
+<div style="margin-top:1rem;padding:1rem;border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px;">
+  <div style="font-size:.86rem;color:#1e40af;font-weight:700;margin-bottom:.55rem;">
+    <i class="bi bi-envelope-check me-1"></i>Email non vérifié
+  </div>
+  <p style="font-size:.8rem;color:#475569;margin-bottom:.75rem;">
+    Consultez votre boîte de réception. Si vous n'avez pas reçu le lien, vous pouvez en demander un nouveau.
+  </p>
+  <form method="POST" action="{% url 'auth_renvoyer_verification' %}">
+    {% csrf_token %}
+    <input type="hidden" name="email" value="{{ email_a_verifier }}">
+    <button type="submit" class="btn-auth" style="box-shadow:none;">
+      <i class="bi bi-arrow-repeat me-2"></i>Renvoyer l'email de vérification
+    </button>
+  </form>
+</div>
+{% endif %}
+
 <!-- Séparateur -->
 <div style="display:flex;align-items:center;gap:.75rem;margin:1.25rem 0;color:#94a3b8;font-size:.82rem;">
   <div style="flex:1;height:1px;background:#e2e8f0;"></div>

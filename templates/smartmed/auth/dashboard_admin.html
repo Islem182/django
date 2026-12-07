@@ -64,6 +64,50 @@
     </div>
   </div>
 
+  <!-- Candidatures médecins en attente -->
+  <div class="sm-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h5 style="font-weight:800;color:var(--dark);margin:0;">
+        <i class="bi bi-person-plus-fill me-2" style="color:#10b981"></i>
+        Candidatures médecins
+      </h5>
+      <a href="{% url 'auth_admin_candidatures' %}"
+         class="btn btn-sm"
+         style="background:var(--primary);color:white;border:none;border-radius:8px;font-weight:600;">
+        <i class="bi bi-list-check me-1"></i>Voir toutes les candidatures
+      </a>
+    </div>
+
+    <p style="font-size:.87rem;color:var(--text-muted);margin-bottom:.9rem;">
+      <strong style="color:{% if nb_candidatures_en_attente %}#b45309{% else %}var(--text-muted){% endif %};">
+        {{ nb_candidatures_en_attente }}
+      </strong>
+      candidature(s) en attente de vérification.
+    </p>
+
+    {% if candidatures_en_attente %}
+    <div class="table-responsive">
+      <table class="table table-borderless align-middle" style="font-size:.85rem;">
+        <tbody>
+          {% for candidature in candidatures_en_attente %}
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:.55rem .5rem;"><strong>{{ candidature.nom_complet }}</strong></td>
+            <td style="padding:.55rem .5rem;color:var(--text-muted);">{{ candidature.specialite }}</td>
+            <td style="padding:.55rem .5rem;color:var(--text-muted);">{{ candidature.date_soumission|date:"d/m/Y" }}</td>
+            <td style="padding:.55rem .5rem;text-align:right;">
+              <a href="{% url 'auth_admin_candidature' candidature.id %}"
+                 style="font-size:.8rem;font-weight:700;color:var(--primary);text-decoration:none;">
+                Examiner <i class="bi bi-arrow-right-short"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+
   <!-- Tableau de gestion des utilisateurs -->
   <div class="sm-card p-4">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
@@ -135,6 +179,11 @@
                     action="{% url 'auth_admin_gerer_role' profil_u.id %}"
                     style="display:flex;gap:.4rem;align-items:center;">
                 {% csrf_token %}
+                <input type="text" name="specialite" placeholder="Spécialité"
+                  value="{{ profil_u.specialite }}"
+                  style="border:1.5px solid var(--border);border-radius:7px;
+                         padding:.3rem .6rem;font-size:.8rem;width:120px;background:white;
+                         color:var(--text-main);" />
                 <select name="role"
                   style="border:1.5px solid var(--border);border-radius:7px;
                          padding:.3rem .6rem;font-size:.8rem;background:white;

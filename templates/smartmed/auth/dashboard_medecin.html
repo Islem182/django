@@ -31,7 +31,7 @@
         </div>
         <div class="stat-value">{{ patients_aujourdhui }}</div>
         <div class="stat-label">Patients aujourd'hui</div>
-        <div class="stat-trend trend-up"><i class="bi bi-arrow-up-short"></i> +2 vs hier</div>
+        <div class="stat-trend trend-up"><i class="bi bi-check-circle-fill"></i> Aujourd'hui</div>
       </div>
     </div>
     <div class="col-sm-6 col-lg-3">
@@ -41,7 +41,7 @@
         </div>
         <div class="stat-value">{{ rdv_semaine }}</div>
         <div class="stat-label">RDV cette semaine</div>
-        <div class="stat-trend trend-up"><i class="bi bi-arrow-up-short"></i> +8 vs semaine dernière</div>
+        <div class="stat-trend trend-up"><i class="bi bi-check-circle-fill"></i> Cette semaine</div>
       </div>
     </div>
     <div class="col-sm-6 col-lg-3">
@@ -50,8 +50,8 @@
           <i class="bi bi-file-earmark-medical-fill"></i>
         </div>
         <div class="stat-value">{{ rapports_attente }}</div>
-        <div class="stat-label">Rapports en attente</div>
-        <div class="stat-trend trend-down"><i class="bi bi-exclamation-triangle-fill me-1"></i>À traiter</div>
+        <div class="stat-label">RDV à confirmer</div>
+        <div class="stat-trend trend-down"><i class="bi bi-exclamation-triangle-fill me-1"></i>En attente</div>
       </div>
     </div>
     <div class="col-sm-6 col-lg-3">
@@ -61,7 +61,7 @@
         </div>
         <div class="stat-value">{{ note_moyenne }}</div>
         <div class="stat-label">Note moyenne patients</div>
-        <div class="stat-trend trend-up"><i class="bi bi-arrow-up-short"></i> Top 5% plateforme</div>
+        <div class="stat-trend trend-up"><i class="bi bi-star-fill me-1"></i>{{ profil.nb_avis }} avis</div>
       </div>
     </div>
   </div>
@@ -98,13 +98,19 @@
                     <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:white;font-size:.8rem;">
                       <i class="bi bi-person-fill"></i>
                     </div>
-                    <span style="font-weight:600;">Patient #{{ forloop.counter }}</span>
+                    <span style="font-weight:600;">{{ rdv.patient_nom|default:rdv.patient.utilisateur.email }}</span>
                   </div>
                 </td>
                 <td style="padding:.7rem 1rem;vertical-align:middle;font-weight:600;">{{ rdv.time }}</td>
-                <td style="padding:.7rem 1rem;vertical-align:middle;color:var(--text-muted);">{{ rdv.type }}</td>
+                <td style="padding:.7rem 1rem;vertical-align:middle;color:var(--text-muted);">{{ rdv.get_type_display }}</td>
                 <td style="padding:.7rem 1rem;vertical-align:middle;">
-                  <span class="appt-status status-{{ rdv.status }}">{{ rdv.status }}</span>
+                  <span class="appt-status status-{{ rdv.statut }}">{{ rdv.get_statut_display }}</span>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" style="padding:1.5rem 1rem;text-align:center;color:var(--text-muted);">
+                  <i class="bi bi-calendar-x me-1"></i>Aucun rendez-vous aujourd'hui
                 </td>
               </tr>
               {% endfor %}

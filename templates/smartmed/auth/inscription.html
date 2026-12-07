@@ -4,8 +4,14 @@
 
 {% block contenu %}
 
-<div class="auth-titre">Créer un compte</div>
+<div class="auth-titre">Créer un compte patient</div>
 <div class="auth-sous-titre">Rejoignez SmartMed AI — inscription gratuite en tant que patient</div>
+
+<p style="text-align:center;margin-bottom:1rem;font-size:.82rem;">
+  <a href="{% url 'auth_inscription' %}" style="color:var(--primary);font-weight:600;">
+    <i class="bi bi-arrow-left me-1"></i>Changer de type de compte
+  </a>
+</p>
 
 <!-- Erreurs globales du formulaire (ex : mots de passe différents) -->
 {% if formulaire.non_field_errors %}
@@ -15,7 +21,7 @@
   </div>
 {% endif %}
 
-<form method="POST" action="{% url 'auth_inscription' %}" novalidate>
+<form method="POST" action="{% url 'auth_inscription_patient' %}" novalidate>
   {% csrf_token %}
 
   <!-- Prénom + Nom côte à côte -->

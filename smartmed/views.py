@@ -1,4 +1,14 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from datetime import date
+
+from .models import Disponibilite, ProfilUtilisateur, RendezVous
+from .planning import creneaux_libres, reserver_rendez_vous
 
 # ── Mock Data ────────────────────────────────────────────────────────────────
 
@@ -235,27 +245,222 @@ DOCTOR_SCHEDULE = [
 
 # ── Views ─────────────────────────────────────────────────────────────────────
 
+# ── Médecins : lecture réelle en base PostgreSQL ─────────────────────────────
+
+def _fiche_medecin(profil):
+    """Transforme un ProfilUtilisateur (rôle medecin) en données de carte."""
+    utilisateur = profil.utilisateur
+    nom = utilisateur.get_full_name().strip() or utilisateur.email
+    initiales = (
+        (utilisateur.first_name[:1] + utilisateur.last_name[:1]).upper()
+        or nom[:2].upper()
+    )
+
+    jours = sorted(
+        {d.jour for d in profil.disponibilites.all() if d.actif}
+    )
+
+    return {
+        "id": profil.pk,
+        "name": f"Dr. {nom}",
+        "specialty": profil.specialite.strip() or "Médecine générale",
+        "image": profil.photo_url or (
+            "https://ui-avatars.com/api/?background=0ea5e9&color=ffffff"
+            f"&size=256&name={initiales}"
+        ),
+        "rating": float(profil.note_moyenne or 0),
+        "reviews": profil.nb_avis,
+        "experience": (
+            f"{profil.annees_experience} ans"
+            if profil.annees_experience else "Nouveau"
+        ),
+        "availability": [
+            Disponibilite.JOURS_COURTS[jour] for jour in jours
+        ],
+        "hospital": profil.etablissement or "SmartMed AI",
+        "bio": profil.bio.strip() or (
+            "Ce médecin n'a pas encore renseigné sa présentation."
+        ),
+        "tarif": profil.tarif_consultation,
+    }
+
+
+def _medecins_en_base():
+    return (
+        ProfilUtilisateur.objects
+        .filter(role=ProfilUtilisateur.MEDECIN)
+        .select_related('utilisateur')
+        .prefetch_related('disponibilites')
+        .order_by('utilisateur__first_name', 'utilisateur__last_name')
+    )
+
+
 def home(request):
     return render(request, "smartmed/home.html", {
-        "doctors": DOCTORS[:3],
+        "doctors": [_fiche_medecin(m) for m in _medecins_en_base()[:3]],
         "departments": DEPARTMENTS,
     })
 
 
 def doctors(request):
-    specialties = list({d["specialty"] for d in DOCTORS})
+    fiches = [_fiche_medecin(m) for m in _medecins_en_base()]
+    specialties = sorted({f["specialty"] for f in fiches})
     return render(request, "smartmed/doctors.html", {
-        "doctors": DOCTORS,
-        "specialties": sorted(specialties),
+        "doctors": fiches,
+        "specialties": specialties,
         "days_of_week": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     })
 
 
 def appointments(request):
+    """
+    Gestion réelle des rendez-vous (PostgreSQL).
+
+    - patient : ses rendez-vous + formulaire de réservation ;
+    - médecin : les rendez-vous qui lui sont adressés ;
+    - anonyme / admin : redirection (la réservation exige un compte patient).
+    """
+    if not request.user.is_authenticated:
+        messages.warning(
+            request,
+            "Connectez-vous pour consulter et réserver vos rendez-vous.",
+        )
+        return redirect('auth_login')
+
+    profil = getattr(request.user, 'profil', None)
+    if profil is None:
+        messages.error(request, "Profil utilisateur introuvable.")
+        return redirect('auth_login')
+
+    if profil.role == ProfilUtilisateur.ADMIN:
+        messages.info(
+            request,
+            "Les rendez-vous se gèrent depuis les espaces patient et médecin.",
+        )
+        return redirect('auth_dashboard_admin')
+
+    peut_reserver = profil.role == ProfilUtilisateur.PATIENT
+    medecins = [_fiche_medecin(m) for m in _medecins_en_base()]
+
+    if request.method == 'POST':
+        if not peut_reserver:
+            messages.error(
+                request, "Seul un patient peut réserver un rendez-vous."
+            )
+            return redirect('appointments')
+
+        try:
+            medecin_id = int(request.POST.get('medecin') or 0)
+        except (TypeError, ValueError):
+            medecin_id = 0
+
+        medecin = get_object_or_404(
+            ProfilUtilisateur,
+            pk=medecin_id,
+            role=ProfilUtilisateur.MEDECIN,
+        )
+
+        try:
+            rdv = reserver_rendez_vous(
+                patient=profil,
+                medecin=medecin,
+                jour=request.POST.get('date'),
+                heure=request.POST.get('heure'),
+                type_rdv=request.POST.get('type') or RendezVous.PRESENTIEL,
+                motif=request.POST.get('motif', ''),
+            )
+        except ValidationError as erreur:
+            messages.error(
+                request, erreur.messages[0] if erreur.messages else str(erreur)
+            )
+        else:
+            messages.success(
+                request,
+                f"Rendez-vous confirmé avec {medecin.get_nom_complet()} "
+                f"le {rdv.date} à {rdv.time}.",
+            )
+            return redirect('appointments')
+
+    if peut_reserver:
+        rendez_vous = (
+            RendezVous.objects
+            .filter(patient=profil)
+            .select_related('medecin__utilisateur')
+            .order_by('-date_heure')
+        )
+    else:
+        rendez_vous = (
+            RendezVous.objects
+            .filter(medecin=profil)
+            .select_related('patient__utilisateur')
+            .order_by('-date_heure')
+        )
+
     return render(request, "smartmed/appointments.html", {
-        "appointments": APPOINTMENTS,
-        "doctors": DOCTORS,
+        "appointments": list(rendez_vous),
+        "doctors": medecins,
+        "peut_reserver": peut_reserver,
+        "medecin_selectionne": str(
+            request.POST.get('medecin') or request.GET.get('medecin') or ''
+        ),
+        "date_selectionnee": request.POST.get('date') or '',
+        "aujourdhui": timezone.localdate().isoformat(),
     })
+
+
+def api_creneaux(request, medecin_id):
+    """Créneaux d'une journée pour un médecin (JSON, réservé aux connectés)."""
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {'erreur': "Authentification requise."}, status=403
+        )
+
+    medecin = get_object_or_404(
+        ProfilUtilisateur, pk=medecin_id, role=ProfilUtilisateur.MEDECIN
+    )
+
+    try:
+        jour = date.fromisoformat(request.GET.get('date', ''))
+    except ValueError:
+        return JsonResponse({'erreur': "Date invalide."}, status=400)
+
+    creneaux = creneaux_libres(medecin, jour)
+
+    return JsonResponse({
+        'medecin': medecin.get_nom_complet(),
+        'creneaux': [
+            {'heure': c['label'], 'disponible': c['disponible']}
+            for c in creneaux
+        ],
+    })
+
+
+@require_POST
+def annuler_rdv(request, rdv_id):
+    """Annule un rendez-vous : uniquement le patient concerné ou le médecin."""
+    if not request.user.is_authenticated:
+        return redirect('auth_login')
+
+    profil = getattr(request.user, 'profil', None)
+    rdv = get_object_or_404(RendezVous, pk=rdv_id)
+
+    if profil is None or (
+        rdv.patient_id != profil.pk and rdv.medecin_id != profil.pk
+    ):
+        messages.error(request, "Vous ne pouvez pas modifier ce rendez-vous.")
+        return redirect('auth_dashboard')
+
+    if rdv.statut in (RendezVous.ANNULE, RendezVous.TERMINE):
+        messages.error(request, "Ce rendez-vous ne peut plus être annulé.")
+    else:
+        rdv.statut = RendezVous.ANNULE
+        rdv.save(update_fields=['statut', 'maj_le'])
+        messages.success(
+            request,
+            f"Le rendez-vous du {rdv.date} à {rdv.time} a été annulé.",
+        )
+
+    return redirect('appointments')
 
 
 def medical_records(request):
@@ -303,3 +508,11 @@ def login_view(request):
 
 def register_view(request):
     return render(request, "smartmed/register.html")
+
+
+# ── Compatibilité : ancien import utilisé par auth_views (données mock) ───────
+__all__ = [
+    'home', 'doctors', 'appointments', 'medical_records', 'ai_assistant',
+    'dashboard', 'login_view', 'register_view', 'api_creneaux', 'annuler_rdv',
+    'DOCTORS', 'APPOINTMENTS',
+]

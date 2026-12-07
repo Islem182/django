@@ -43,7 +43,8 @@
         <div class="stat-value">{{ rendez_vous_a_venir|length }}</div>
         <div class="stat-label">RDV à venir</div>
         <div class="stat-trend" style="color:#0ea5e9;">
-          <i class="bi bi-clock me-1"></i>Prochain : {{ prochain_rdv }}
+          <i class="bi bi-clock me-1"></i>
+          {% if prochain_rdv %}Prochain : {{ prochain_rdv }}{% else %}Aucun RDV planifié{% endif %}
         </div>
       </div>
     </div>
@@ -64,9 +65,9 @@
         <div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#f97316);">
           <i class="bi bi-robot"></i>
         </div>
-        <div class="stat-value">12</div>
+        <div class="stat-value">{{ nb_questions_ia }}</div>
         <div class="stat-label">Questions posées à l'IA</div>
-        <div class="stat-trend trend-up"><i class="bi bi-arrow-up-short"></i> Ce mois</div>
+        <div class="stat-trend trend-up"><i class="bi bi-arrow-up-short"></i> Total</div>
       </div>
     </div>
 

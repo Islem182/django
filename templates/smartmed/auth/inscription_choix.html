@@ -1,0 +1,72 @@
+{% extends "smartmed/auth/base_auth.html" %}
+
+{% block titre %}Inscription{% endblock %}
+
+{% block contenu %}
+
+<div class="auth-titre">Créer un compte</div>
+<div class="auth-sous-titre">Choisissez le type de compte qui vous correspond</div>
+
+<div class="d-flex flex-column gap-3 mb-4">
+
+  <!-- Choix patient -->
+  <a href="{% url 'auth_inscription_patient' %}"
+     class="choix-compte"
+     style="display:flex;align-items:center;gap:1rem;text-decoration:none;
+            border:1.5px solid var(--border);border-radius:14px;padding:1rem 1.1rem;
+            background:#f8fafc;transition:.2s;">
+    <div style="width:46px;height:46px;flex:0 0 46px;border-radius:12px;
+                background:linear-gradient(135deg,#0ea5e9,#06b6d4);color:white;
+                display:flex;align-items:center;justify-content:center;font-size:1.2rem;">
+      <i class="bi bi-person-fill"></i>
+    </div>
+    <div style="flex:1;">
+      <div style="font-weight:700;color:var(--dark);font-size:.98rem;">Je suis patient</div>
+      <div style="font-size:.82rem;color:#64748b;">
+        Prenez rendez-vous, accédez à votre dossier médical et à l'assistant IA.
+      </div>
+    </div>
+    <i class="bi bi-chevron-right" style="color:#94a3b8;"></i>
+  </a>
+
+  <!-- Choix médecin -->
+  <a href="{% url 'auth_inscription_medecin' %}"
+     class="choix-compte"
+     style="display:flex;align-items:center;gap:1rem;text-decoration:none;
+            border:1.5px solid var(--border);border-radius:14px;padding:1rem 1.1rem;
+            background:#f8fafc;transition:.2s;">
+    <div style="width:46px;height:46px;flex:0 0 46px;border-radius:12px;
+                background:linear-gradient(135deg,#10b981,#059669);color:white;
+                display:flex;align-items:center;justify-content:center;font-size:1.2rem;">
+      <i class="bi bi-person-badge-fill"></i>
+    </div>
+    <div style="flex:1;">
+      <div style="font-weight:700;color:var(--dark);font-size:.98rem;">Je suis médecin</div>
+      <div style="font-size:.82rem;color:#64748b;">
+        Envoyez votre candidature : elle sera vérifiée par un administrateur.
+      </div>
+    </div>
+    <i class="bi bi-chevron-right" style="color:#94a3b8;"></i>
+  </a>
+
+</div>
+
+<p style="text-align:center;font-size:.8rem;color:#94a3b8;margin-bottom:0;">
+  <i class="bi bi-shield-lock-fill me-1"></i>
+  Les comptes médecins sont activés après vérification de vos documents.
+</p>
+
+<p style="text-align:center;margin-top:1.25rem;font-size:.88rem;color:#64748b;">
+  Déjà un compte ?
+  <a href="{% url 'auth_login' %}" style="color:var(--primary);font-weight:700;">Se connecter</a>
+</p>
+
+<style>
+  .choix-compte:hover {
+    border-color: var(--primary);
+    background: white;
+    box-shadow: 0 8px 22px rgba(14,165,233,.15);
+  }
+</style>
+
+{% endblock %}

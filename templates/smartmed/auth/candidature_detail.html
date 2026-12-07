@@ -1,0 +1,185 @@
+{% extends "smartmed/base.html" %}
+{% load static %}
+
+{% block title %}Candidature médecin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 style="font-size:1.7rem;font-weight:800;color:white;margin-bottom:.3rem;">
+      Candidature de {{ candidature.nom_complet }}
+    </h1>
+    <p style="color:rgba(255,255,255,.7);font-size:.9rem;">
+      Soumise le {{ candidature.date_soumission|date:"d/m/Y à H:i" }}
+    </p>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <a href="{% url 'auth_admin_candidatures' %}" class="btn btn-sm btn-outline-secondary mb-4">
+    <i class="bi bi-arrow-left me-1"></i>Retour aux candidatures
+  </a>
+
+  <div class="row g-4">
+
+    <!-- Dossier -->
+    <div class="col-lg-7">
+      <div class="sm-card p-4">
+        <h5 style="font-weight:800;color:var(--dark);margin-bottom:1.25rem;">
+          <i class="bi bi-person-vcard me-2" style="color:var(--primary)"></i>
+          Informations du candidat
+        </h5>
+
+        <table class="table table-borderless" style="font-size:.88rem;">
+          <tbody>
+            <tr>
+              <td style="color:var(--text-muted);width:45%;padding:.45rem 0;">Nom complet</td>
+              <td style="font-weight:600;">{{ candidature.nom_complet }}</td>
+            </tr>
+            <tr>
+              <td style="color:var(--text-muted);padding:.45rem 0;">Email</td>
+              <td style="font-weight:600;">{{ candidature.utilisateur.email }}</td>
+            </tr>
+            <tr>
+              <td style="color:var(--text-muted);padding:.45rem 0;">Téléphone</td>
+              <td style="font-weight:600;">{{ candidature.telephone|default:"—" }}</td>
+            </tr>
+            <tr>
+              <td style="color:var(--text-muted);padding:.45rem 0;">Spécialité</td>
+              <td style="font-weight:600;">{{ candidature.specialite }}</td>
+            </tr>
+            <tr>
+              <td style="color:var(--text-muted);padding:.45rem 0;">Numéro de licence</td>
+              <td style="font-weight:600;">{{ candidature.numero_licence }}</td>
+            </tr>
+            <tr>
+              <td style="color:var(--text-muted);padding:.45rem 0;">Années d'expérience</td>
+              <td style="font-weight:600;">{{ candidature.annees_experience }}</td>
+            </tr>
+            <tr>
+              <td style="color:var(--text-muted);padding:.45rem 0;">Hôpital / cabinet</td>
+              <td style="font-weight:600;">{{ candidature.etablissement }}</td>
+            </tr>
+            <tr>
+              <td style="color:var(--text-muted);padding:.45rem 0;">Email vérifié</td>
+              <td style="font-weight:600;">
+                {% if candidature.utilisateur.profil.email_verifie %}
+                  <span style="color:#059669;"><i class="bi bi-check-circle-fill me-1"></i>Oui</span>
+                {% else %}
+                  <span style="color:#b45309;"><i class="bi bi-exclamation-triangle-fill me-1"></i>Non</span>
+                {% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td style="color:var(--text-muted);padding:.45rem 0;">Statut du compte</td>
+              <td style="font-weight:600;">
+                {{ candidature.utilisateur.profil.get_role_display }}
+                {% if candidature.utilisateur.profil.role == 'medecin' %}
+                  <span style="background:#d1fae5;color:#065f46;border-radius:99px;padding:.15rem .6rem;font-size:.72rem;font-weight:700;margin-left:.35rem;">actif</span>
+                {% else %}
+                  <span style="background:#e2e8f0;color:#475569;border-radius:99px;padding:.15rem .6rem;font-size:.72rem;font-weight:700;margin-left:.35rem;">sans accès médecin</span>
+                {% endif %}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {% if not candidature.est_en_attente %}
+      <div class="sm-card p-4 mt-4">
+        <h6 style="font-weight:800;color:var(--dark);margin-bottom:.75rem;">
+          <i class="bi bi-clock-history me-2"></i>Décision enregistrée
+        </h6>
+        <p style="font-size:.88rem;margin:0;color:var(--text-muted);">
+          {{ candidature.get_statut_display }}
+          le {{ candidature.date_traitement|date:"d/m/Y à H:i"|default:"—" }}
+          {% if candidature.traite_par %}
+            par {{ candidature.traite_par.get_full_name|default:candidature.traite_par.email }}
+          {% endif %}
+        </p>
+        {% if candidature.motif_rejet %}
+          <p style="font-size:.85rem;margin:.5rem 0 0;color:#b91c1c;">
+            Motif : {{ candidature.motif_rejet }}
+          </p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Documents + décision -->
+    <div class="col-lg-5">
+
+      <div class="sm-card p-4 mb-4">
+        <h5 style="font-weight:800;color:var(--dark);margin-bottom:1rem;">
+          <i class="bi bi-paperclip me-2" style="color:var(--primary)"></i>
+          Documents
+        </h5>
+
+        <div style="font-size:.85rem;color:var(--text-muted);margin-bottom:1rem;">
+          Accès réservé aux administrateurs connectés.
+        </div>
+
+        <a href="{% url 'auth_admin_candidature_document' candidature.id 'diplome' %}"
+           target="_blank" rel="noopener"
+           class="btn btn-sm w-100 mb-2"
+           style="background:var(--primary);color:white;border:none;border-radius:8px;font-weight:600;">
+          <i class="bi bi-file-earmark-medical me-1"></i>Ouvrir le diplôme
+        </a>
+
+        {% if candidature.document_licence %}
+        <a href="{% url 'auth_admin_candidature_document' candidature.id 'licence' %}"
+           target="_blank" rel="noopener"
+           class="btn btn-sm w-100"
+           style="background:#0f766e;color:white;border:none;border-radius:8px;font-weight:600;">
+          <i class="bi bi-file-earmark-check me-1"></i>Ouvrir la licence
+        </a>
+        {% else %}
+          <div style="font-size:.82rem;color:var(--text-muted);">Aucune licence fournie.</div>
+        {% endif %}
+      </div>
+
+      {% if candidature.est_en_attente %}
+      <div class="sm-card p-4">
+        <h5 style="font-weight:800;color:var(--dark);margin-bottom:1rem;">
+          <i class="bi bi-shield-check me-2" style="color:#059669"></i>
+          Décision
+        </h5>
+
+        <form method="POST" action="{% url 'auth_admin_candidature' candidature.id %}"
+              onsubmit="return confirm('Approuver cette candidature ? Le compte obtiendra les accès médecin.');">
+          {% csrf_token %}
+          <input type="hidden" name="decision" value="approuver" />
+          <button type="submit" class="btn btn-sm w-100 mb-3"
+                  style="background:linear-gradient(135deg,#10b981,#059669);color:white;
+                         border:none;border-radius:8px;padding:.6rem;font-weight:700;">
+            <i class="bi bi-check-circle-fill me-1"></i>Approuver la candidature
+          </button>
+        </form>
+
+        <hr style="border-color:var(--border);" />
+
+        <form method="POST" action="{% url 'auth_admin_candidature' candidature.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="decision" value="rejeter" />
+          <label style="font-size:.82rem;color:var(--text-muted);display:block;margin-bottom:.35rem;">
+            Motif du refus (envoyé par email)
+          </label>
+          <textarea name="motif_rejet" rows="3" required
+                    placeholder="Documents illisibles, licence non vérifiable…"
+                    style="width:100%;border:1.5px solid var(--border);border-radius:8px;
+                           padding:.5rem .7rem;font-size:.85rem;font-family:inherit;
+                           background:white;color:var(--text-main);margin-bottom:.6rem;"></textarea>
+          <button type="submit" class="btn btn-sm w-100"
+                  style="background:#dc2626;color:white;border:none;border-radius:8px;
+                         padding:.55rem;font-weight:700;">
+            <i class="bi bi-x-circle-fill me-1"></i>Refuser la candidature
+          </button>
+        </form>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -134,7 +134,7 @@
               <!-- Experience -->
               <div class="d-flex align-items-center gap-1 mb-3" style="font-size:.82rem;color:var(--text-muted);">
                 <i class="bi bi-clock-fill" style="color:var(--secondary)"></i>
-                {{ doctor.experience }} experience
+                {{ doctor.experience }} d'expérience
               </div>
 
               <!-- Availability days -->
@@ -149,7 +149,7 @@
               <p style="font-size:.8rem;color:var(--text-muted);line-height:1.55;margin-bottom:1rem;">{{ doctor.bio }}</p>
 
               <div class="d-flex gap-2">
-                <a href="{% url 'appointments' %}" class="btn-book" style="flex:1;">Book Appointment</a>
+                <a href="{% url 'appointments' %}?medecin={{ doctor.id }}" class="btn-book" style="flex:1;">Book Appointment</a>
                 <button class="btn" style="border:1.5px solid var(--border);border-radius:var(--radius-xl);padding:.5rem .8rem;font-size:.88rem;color:var(--text-muted);transition:var(--transition);"
                   data-bs-toggle="tooltip" title="View Profile">
                   <i class="bi bi-person-lines-fill"></i>

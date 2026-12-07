@@ -1,0 +1,159 @@
+{% extends "smartmed/auth/base_auth.html" %}
+
+{% block titre %}Inscription médecin{% endblock %}
+
+{% block contenu %}
+
+<div class="auth-titre">Candidature médecin</div>
+<div class="auth-sous-titre">
+  Votre dossier sera examiné par un administrateur avant activation du compte
+</div>
+
+<p style="text-align:center;margin-bottom:1rem;font-size:.82rem;">
+  <a href="{% url 'auth_inscription' %}" style="color:var(--primary);font-weight:600;">
+    <i class="bi bi-arrow-left me-1"></i>Changer de type de compte
+  </a>
+</p>
+
+<!-- Erreurs globales -->
+{% if formulaire.non_field_errors %}
+  <div class="message-box message-error">
+    <i class="bi bi-x-circle-fill"></i>
+    {% for erreur in formulaire.non_field_errors %}{{ erreur }}{% endfor %}
+  </div>
+{% endif %}
+
+<form method="POST" action="{% url 'auth_inscription_medecin' %}"
+      enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+
+  <!-- Nom complet -->
+  <div class="champ-groupe">
+    <i class="bi bi-person-fill champ-icone"></i>
+    {{ formulaire.nom_complet }}
+    {% if formulaire.nom_complet.errors %}
+      <div class="erreur-champ">{{ formulaire.nom_complet.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Email -->
+  <div class="champ-groupe">
+    <i class="bi bi-envelope-fill champ-icone"></i>
+    {{ formulaire.email }}
+    {% if formulaire.email.errors %}
+      <div class="erreur-champ">{{ formulaire.email.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Téléphone -->
+  <div class="champ-groupe">
+    <i class="bi bi-telephone-fill champ-icone"></i>
+    {{ formulaire.telephone }}
+    {% if formulaire.telephone.errors %}
+      <div class="erreur-champ">{{ formulaire.telephone.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Spécialité -->
+  <div class="champ-groupe">
+    <i class="bi bi-heart-pulse-fill champ-icone"></i>
+    {{ formulaire.specialite }}
+    {% if formulaire.specialite.errors %}
+      <div class="erreur-champ">{{ formulaire.specialite.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Numéro de licence -->
+  <div class="champ-groupe">
+    <i class="bi bi-award-fill champ-icone"></i>
+    {{ formulaire.numero_licence }}
+    {% if formulaire.numero_licence.errors %}
+      <div class="erreur-champ">{{ formulaire.numero_licence.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Années d'expérience + établissement -->
+  <div class="row g-2 mb-0">
+    <div class="col-5">
+      <div class="champ-groupe">
+        <i class="bi bi-hourglass-split champ-icone"></i>
+        {{ formulaire.annees_experience }}
+        {% if formulaire.annees_experience.errors %}
+          <div class="erreur-champ">{{ formulaire.annees_experience.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-7">
+      <div class="champ-groupe">
+        <i class="bi bi-hospital-fill champ-icone"></i>
+        {{ formulaire.etablissement }}
+        {% if formulaire.etablissement.errors %}
+          <div class="erreur-champ">{{ formulaire.etablissement.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Documents -->
+  <div class="mb-2" style="font-size:.8rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.03em;">
+    <i class="bi bi-paperclip me-1"></i>Documents professionnels
+  </div>
+
+  <div class="mb-2">
+    <label style="font-size:.8rem;color:#64748b;display:block;margin-bottom:.3rem;">
+      Diplôme médical (obligatoire)
+    </label>
+    {{ formulaire.document_diplome }}
+    {% if formulaire.document_diplome.errors %}
+      <div class="erreur-champ">{{ formulaire.document_diplome.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label style="font-size:.8rem;color:#64748b;display:block;margin-bottom:.3rem;">
+      Licence / autorisation d'exercer (optionnel)
+    </label>
+    {{ formulaire.document_licence }}
+    {% if formulaire.document_licence.errors %}
+      <div class="erreur-champ">{{ formulaire.document_licence.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Mot de passe -->
+  <div class="champ-groupe" style="position:relative;">
+    <i class="bi bi-lock-fill champ-icone"></i>
+    {{ formulaire.mot_de_passe }}
+    {% if formulaire.mot_de_passe.errors %}
+      <div class="erreur-champ">{{ formulaire.mot_de_passe.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Confirmation -->
+  <div class="champ-groupe" style="position:relative;">
+    <i class="bi bi-lock-fill champ-icone"></i>
+    {{ formulaire.confirmation_mot_de_passe }}
+    {% if formulaire.confirmation_mot_de_passe.errors %}
+      <div class="erreur-champ">{{ formulaire.confirmation_mot_de_passe.errors.0 }}</div>
+    {% endif %}
+  </div>
+
+  <div class="form-check mb-4">
+    <input class="form-check-input" type="checkbox" id="cgu" required />
+    <label class="form-check-label" for="cgu" style="font-size:.84rem;color:#64748b;">
+      Je certifie que les informations et documents fournis sont authentiques et
+      j'accepte les <a href="#" style="color:var(--primary);font-weight:600;">Conditions d'utilisation</a>.
+    </label>
+  </div>
+
+  <button type="submit" class="btn-auth">
+    <i class="bi bi-send-fill me-2"></i>Soumettre ma candidature
+  </button>
+
+</form>
+
+<p style="text-align:center;margin-top:1.25rem;font-size:.88rem;color:#64748b;">
+  Déjà un compte ?
+  <a href="{% url 'auth_login' %}" style="color:var(--primary);font-weight:700;">Se connecter</a>
+</p>
+
+{% endblock %}
